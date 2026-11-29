@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.39
+### 1.76.40
 
-- wiki: Doppelung in der `SKILL.md` gestrichen (Abschnitt Schreibregeln zählt den Inhalt der Referenz nicht mehr auf, das tut die Tabelle), `schreibregeln.md` nennt `harvest` beim Geltungsbereich, `compilation-guide.md` begründet „neueste zuerst" ohne datierte Vorgeschichte
+- tmux: neuer Befehl `tmx changed <name> [regex] [sek]` wartet, bis der Bildschirm sich seit der letzten Eingabe geändert hat, ruht und das Muster zeigt; `send`/`keys` sichern dafür den Bildschirm. SKILL.md: Abschnitt zu Pagern und gleichbleibenden Prompts (mehrere Pager-Listen hintereinander, `(y/n)`-Muster ans Zeilenende binden, Eingabezeile mit `C-u` leeren). Anlass: bei `freebsd-update` traf `wait '^: *$'` das `:` der vorigen Liste, ein `q` landete in der Shell

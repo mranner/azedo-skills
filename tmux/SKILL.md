@@ -39,7 +39,8 @@ getrennt vom tmux des Users.
    Eingabe erscheint: der nächste Prompt, der Titel des nächsten Dialogs. Bei
    Zeilen-Programmen prüft `wait` nur Ausgabe seit der letzten Eingabe; bei
    Vollbild-Programmen (Dialoge, `top`) den ganzen Bildschirm - dort trifft ein
-   Muster, das schon vorher sichtbar war, sofort. Kein `sleep` als Ersatz.
+   Muster, das schon vorher sichtbar war, sofort; dann `changed`, siehe
+   [Pager](#pager-und-gleichbleibende-prompts). Kein `sleep` als Ersatz.
 5. **Beenden:** `tmx stop <name> <eingabe>` mit dem Beenden-Befehl des Programms
    (`exit`, `quit`, bei Claude `/exit`); es wartet bis 60 s auf das Programmende
    und räumt dann die Session ab. `tmx kill <name>` nur, wenn das Programm
@@ -49,6 +50,31 @@ getrennt vom tmux des Users.
 
 Fertig ist ein Einsatz, wenn das Ergebnis per `show` belegt ist und jede eigene
 Session beendet oder bewusst übergeben wurde.
+
+## Pager und gleichbleibende Prompts
+
+Zeigt ein Programm mehrere Pager-Listen hintereinander (`freebsd-update` zeigt
+drei, jede wird mit `q` geschlossen), steht nach jeder Taste noch das `:` der
+vorigen Liste da. `wait '^: *$'` trifft sofort, die nächste Taste kommt zu
+früh und landet in der Shell. Deshalb nach jeder Pager-Taste:
+
+```sh
+tmx keys web1 q
+tmx changed web1 '^: *$'      # neue Liste da, Pager wartet
+tmx show web1                 # Überschrift prüfen, dann nächstes q
+```
+
+`changed <name> [regex] [sek]` trifft erst, wenn der Bildschirm anders aussieht
+als vor der letzten Eingabe, sich 0,5 s nicht mehr ändert und `<regex>` zeigt.
+Ohne Muster reicht es nicht, wenn das Programm zwischendurch pausiert, etwa
+vor dem Start der nächsten Liste - dann meldet `changed` die Pause als Ergebnis.
+Nach der letzten Liste auf den Shell-Prompt bzw. die nächste Ausgabe warten.
+
+Bei einer Rückfrage das Muster ans Zeilenende binden, sonst trifft es nach der
+Antwort die eigene Echo-Zeile `... (y/n)? y`: `tmx wait web1 '\(y/n\)\? *$'`.
+
+Nach einem Vollbild-Programm vor dem nächsten `send` per `show` prüfen, ob
+die Eingabezeile leer ist; Reste mit `tmx keys <name> C-u` löschen.
 
 ## Regeln
 

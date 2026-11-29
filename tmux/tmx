@@ -15,6 +15,8 @@ Usage: tmx <befehl> [argumente]
   send  <name> <text>          Text wörtlich senden, danach Enter
   keys  <name> <taste...>      Tasten senden (Tab, Space, Enter, Escape, Up, Down, C-c, y ...)
   wait  <name> <regex> [sek]   warten, bis <regex> nach der letzten Eingabe erscheint (Default 30 s)
+  changed <name> [regex] [sek] warten, bis der Bildschirm sich seit der letzten Eingabe geändert hat,
+                               ruht und <regex> zeigt (Default 30 s)
   show  <name> [zeilen]        Bildschirm ausgeben, mit [zeilen] zusätzlich die History
   list                         Sessions mit Startzeit und Zustand
   attach <name>                für den User im Terminal: verbinden (lösen mit Ctrl-b d)
@@ -24,9 +26,10 @@ EOF
     exit 1
 }
 
-# Merkt die Position vor einer Eingabe, damit wait nur neue Ausgabe prüft
+# Merkt Position und Bildschirm vor einer Eingabe, für wait und changed
 mark() {
     T display -p -t "$1" '#{history_size} #{cursor_y}' | awk '{print $1 + $2}' > "$DIR/$1.mark"
+    T capture-pane -p -J -t "$1" > "$DIR/$1.snap"
 }
 
 [ $# -ge 1 ] || usage
@@ -76,6 +79,28 @@ wait)
         sleep 0.5
     done
     ;;
+changed)
+    [ $# -ge 1 ] || usage
+    n=$1; re=${2:-}; to=${3:-30}
+    old=$(cat "$DIR/$n.snap" 2>/dev/null)
+    end=$(( $(date +%s) + to ))
+    prev=
+    while :; do
+        dead=$(T display -p -t "$n" '#{pane_dead}') || exit 1
+        out=$(T capture-pane -p -J -t "$n")
+        # Geändert, zwei Abfragen in Folge gleich (oder beendet) und Muster da: das Programm wartet wieder
+        [ "$out" != "$old" ] && { [ "$out" = "$prev" ] || [ "$dead" = 1 ]; } \
+            && printf '%s\n' "$out" | grep -Eq -- "$re" && exit 0
+        if [ "$dead" = 1 ] || [ "$(date +%s)" -ge "$end" ]; then
+            [ "$out" = "$old" ] && echo "Bildschirm in $n unverändert" >&2 \
+                || echo "Bildschirm in $n geändert, ruht aber nicht oder ohne /$re/" >&2
+            printf '%s\n' "$out" | awk 'NF { p = NR } { l[NR] = $0 } END { for (i = 1; i <= p; i++) print l[i] }' | tail -40 >&2
+            exit 1
+        fi
+        prev=$out
+        sleep 0.5
+    done
+    ;;
 show)
     [ $# -ge 1 ] || usage
     T capture-pane -p -J -t "$1" -S "-${2:-0}"
@@ -92,11 +117,11 @@ stop)
         sleep 1; i=$((i + 1))
     done
     [ $i -ge 60 ] && echo "$1 nach 60 s nicht beendet, kill" >&2
-    T kill-session -t "$1" && rm -f "$DIR/$1.mark"
+    T kill-session -t "$1" && rm -f "$DIR/$1.mark" "$DIR/$1.snap"
     ;;
 kill)
     [ $# -eq 1 ] || usage
-    T kill-session -t "$1" && rm -f "$DIR/$1.mark"
+    T kill-session -t "$1" && rm -f "$DIR/$1.mark" "$DIR/$1.snap"
     ;;
 *)
     usage
