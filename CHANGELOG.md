@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.41
+
+- kimai: `add-shortcut` legt das fehlende Verzeichnis der Shortcut-Datei selbst an, statt mit `FileNotFoundError` abzubrechen; ohne `--file` und ohne Fund bei der Aufwärtssuche entsteht `.claude/kimai-shortcuts.json` im cwd, statt dass der Aufruf abbricht. SKILL.md Workflow Schritt 7 nachgezogen
+
 ### 1.76.40
 
 - tmux: neuer Befehl `tmx changed <name> [regex] [sek]` wartet, bis der Bildschirm sich seit der letzten Eingabe geändert hat, ruht und das Muster zeigt; `send`/`keys` sichern dafür den Bildschirm. SKILL.md: Abschnitt zu Pagern und gleichbleibenden Prompts (mehrere Pager-Listen hintereinander, `(y/n)`-Muster ans Zeilenende binden, Eingabezeile mit `C-u` leeren). Anlass: bei `freebsd-update` traf `wait '^: *$'` das `:` der vorigen Liste, ein `q` landete in der Shell

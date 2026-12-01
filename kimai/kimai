@@ -2,7 +2,7 @@
 
 # Kimai REST API helper
 # stdlib only, no pip dependencies
-# version 1.76.40
+# version 1.76.41
 
 import argparse
 import json
@@ -1208,11 +1208,7 @@ def load_shortcuts():
 
 def cmd_add_shortcut(args):
     """Append one shortcut line before the closing brace, keeping one key per line."""
-    path = args.file or _find_shortcuts_file()
-    if not path:
-        print("Error: no .claude/kimai-shortcuts.json found upward from cwd, pass --file",
-              file=sys.stderr)
-        sys.exit(1)
+    path = args.file or _find_shortcuts_file() or os.path.join(os.getcwd(), ".claude", "kimai-shortcuts.json")
 
     key = args.key.lower()
     value = [args.project, args.activity, args.label]
@@ -1236,6 +1232,7 @@ def cmd_add_shortcut(args):
         body = body[:-1].rstrip()
         sep = "\n" if body.endswith("{") else "\n,"
     else:
+        os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
         body, sep = "{", "\n"
 
     line = json.dumps(key, ensure_ascii=False) + ": " + json.dumps(value, ensure_ascii=False)
@@ -1685,7 +1682,7 @@ def main():
     p.add_argument("project", type=int, help="Project ID")
     p.add_argument("activity", type=int, help="Activity ID")
     p.add_argument("label", help='Label, e.g. "Customer / Activity"')
-    p.add_argument("--file", help="Shortcut file (default: .claude/kimai-shortcuts.json searched upward from cwd)")
+    p.add_argument("--file", help="Shortcut file (default: .claude/kimai-shortcuts.json searched upward from cwd, else created in cwd)")
     p.set_defaults(func=cmd_add_shortcut)
 
     # ── import-hours ──

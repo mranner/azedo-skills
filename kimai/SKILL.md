@@ -150,7 +150,7 @@ python3 "$SKILL_DIR/kimai" ping
    ```bash
    python3 "$SKILL_DIR/kimai" add-shortcut <key> <project_id> <activity_id> "<Label>"
    ```
-   Schreibt eine Zeile pro Key in die projektlokale Datei (Aufwärtssuche wie beim Lookup, sonst `--file <pfad>`), Backup als `kimai-shortcuts.json~`. Ein identischer Eintrag ist ein No-op, ein abweichender unter demselben Key bricht ab. Die Datei nicht von Hand oder per `sed` ergänzen.
+   Schreibt eine Zeile pro Key in die projektlokale Datei (Aufwärtssuche wie beim Lookup oder `--file <pfad>`; ohne Fund legt es `.claude/kimai-shortcuts.json` im cwd an, daher aus dem Projekt-Root aufrufen), Backup als `kimai-shortcuts.json~`. Ein identischer Eintrag ist ein No-op, ein abweichender unter demselben Key bricht ab. Die Datei nicht von Hand oder per `sed` ergänzen.
 
 ## Hinweise
 
