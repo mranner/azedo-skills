@@ -56,7 +56,6 @@ python3 $B \
   --to "empfaenger@example.com" \
   --from ich@example.org \
   --text-file $M/body.txt \
-  --html-file $M/body.html \
   --sha-file $M/mail.sha256 \
   > $M/mail.eml \
   && test -s $M/mail.eml \
@@ -94,10 +93,11 @@ prüfen".
 **Anhänge:** pro Datei ein `--attach <absoluter pfad>` an den Bau-Aufruf; Bau,
 `--verify` und `--send` laufen unverändert.
 
-**Nur Text und kein HTML-Entwurf?** Dann `--html-file` weglassen, nicht die
-Textdatei ein zweites Mal angeben. Ein HTML-Part aus rohem Text hat kein
-einziges Tag und kommt beim Empfänger in einer einzigen Zeile an - Aufzählung,
-Tabelle und Zugangsdaten inklusive.
+**Den HTML-Part baut `build_mail.py` aus dem Text:** Absätze, `*Label:*` kursiv,
+`* `-Zeilen als Aufzählung, `1. `-Zeilen als nummerierte Liste. Kein eigenes
+`body.html` schreiben und nie die Textdatei ein zweites Mal an `--html-file`
+geben - ein HTML-Part aus rohem Text kommt beim Empfänger in einer einzigen
+Zeile an.
 
 Die Signatur bleibt beim eigenen Absender aus `send.from` dran (die globale
 Signatur ist die eigene, siehe swaks-Skill) - der Wechsel des Absenders ist kein
@@ -120,7 +120,7 @@ Mailclient es beim Senden nicht; `--send` verweigert eine solche `.eml` deshalb.
 
 ```bash
 python3 $B --for-draft --subject "Betreff" --to "empfaenger@example.com" \
-  --from ich@example.org --text-file $M/body.txt --html-file $M/body.html \
+  --from ich@example.org --text-file $M/body.txt \
   --sha-file $M/mail.sha256 > $M/mail.eml \
   && test -s $M/mail.eml \
   && python3 $B --verify $M/mail.eml --expect-sha256 "$(cat $M/mail.sha256)" \

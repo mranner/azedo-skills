@@ -24,7 +24,6 @@ python3 $B \
   --subject "Re: <betreff>" \
   --to "empfaenger@example.com" \
   --text-file $Q/body.txt \
-  --html-file $Q/body.html \
   --quote-text-file $Q/quote.txt \
   --quote-html-file $Q/quote.html \
   --in-reply-to "$IRT" \

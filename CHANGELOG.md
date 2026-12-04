@@ -3,6 +3,11 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.45
+
+- swaks: Der aus dem Text gebaute HTML-Part (ohne `--html-file`) setzt jetzt auch `* `-Zeilen als `<ul>`, `1. `-Zeilen als `<ol>` und `*x*` als `<em>`; eingerückte Folgezeilen setzen den Listenpunkt fort. SKILL.md, `references/bausteine.md` und `references/antworten.md` ohne eigenes `body.html`
+- mail-as-me: `references/versand.md` und `references/antworten.md` bauen ohne `--html-file`, der HTML-Part entsteht aus dem Text
+
 ### 1.76.44
 
 - imap: Auflösung von `<uid>` bzw. `--message-id` zu Konto, UID und Ordner in `resolve_uid()` zusammengeführt; `quote`, `contacts` und `save-attachment` nutzen sie statt je einer eigenen Kopie. Verhalten unverändert

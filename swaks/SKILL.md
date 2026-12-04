@@ -132,21 +132,20 @@ sie doppelt.
 
 Ablauf: `build_mail.py` baut die MIME-DATA (korrekte Boundaries/Encoding, hängt Signaturen an) in eine Datei, danach geht diese per `swaks --data @<datei>` raus.
 
-1. Text-Body als `.txt` und HTML-Body als `.html` ins Versand-Verzeichnis `$M` schreiben (jeweils **ohne** Signatur – die hängt der Helper an). Liegt nur Text vor, `--html-file` schlicht weglassen – der Helper baut den HTML-Part daraus (siehe „HTML-Part").
+1. Text-Body als `.txt` ins Versand-Verzeichnis `$M` schreiben (**ohne** Signatur – die hängt der Helper an). Den HTML-Part baut der Helper daraus (siehe „HTML-Part"); ein eigenes `--html-file` nur für Formatierung, die der Text nicht trägt (Tabellen, Links).
 2. MIME-DATA bauen und **prüfen**, dann in einem **zweiten Befehl** senden. **Erst in eine Datei bauen, dann senden** – nicht direkt in `swaks` pipen: schlägt der Bau fehl (Exit ≠ 0 oder Interpreter nicht gefunden), würde `swaks` sonst auf leerem STDIN laufen und seine eingebaute **Default-Test-Mail** verschicken. Die `&&`-Kette stoppt, sobald der Bau fehlschlägt, die Datei leer ist oder die Prüfung anschlägt:
 
 ```bash
 M=$(mktemp -d .tmp/mail.XXXXXX)
 B="$SKILL_DIR/build_mail.py"
 
-# Bodies nach $M/body.txt und $M/body.html schreiben, dann:
+# Body nach $M/body.txt schreiben, dann:
 
 python3 $B \
     --subject "Betreff" \
     --to "empfaenger@example.com" \
     --from <absender> \
     --text-file $M/body.txt \
-    --html-file $M/body.html \
     --sha-file $M/mail.sha256 \
     > $M/mail.eml \
   && test -s $M/mail.eml \
@@ -179,7 +178,7 @@ python3 $B --send $M/mail.eml --to a@x --cc cc@x --bcc bcc@x --from <absender>
   **Fehlt `--bcc` beim `--send`, geht die stille Kopie nicht raus** — die Mail wird trotzdem zugestellt, ohne Fehlermeldung. Unbekannte Flags lehnt `--send` mit Exit `2` ab, statt sie still zu schlucken. Eine Bcc-Kopie an sich selbst als Ablage ist nur noch der Fallback ohne IMAP-Konto, sonst gibt es dafür `--file-sent` (siehe „Ablage").
 - **Leerer Body / Bau-Fehler:** `build_mail.py` bricht mit Exit ≠ 0 ab, wenn Text *und* HTML leer sind. Deshalb **nie direkt in `swaks` pipen** — bei einem Bau-Fehler (Exit ≠ 0 oder Interpreter nicht gefunden) läuft `swaks` sonst auf leerem STDIN und sendet seine eingebaute Default-Test-Mail. Immer erst in eine Datei bauen und mit `&& test -s <datei> && swaks … --data @<datei>` absichern. `set -o pipefail` allein genügt **nicht**, da `swaks` in der Pipe trotzdem startet.
 - **`--data` braucht zwingend das `@`:** `swaks --data <datei>` liest die Datei **nicht**, sondern verschickt den **Pfad als Body-Text**. Es gibt keine Fehlermeldung — swaks quittiert mit `250 Ok`, zugestellt wird eine Mail ohne Betreff und ohne die gebauten Header, mit dem Dateinamen als einzigem Inhalt. Beim Empfänger sieht das nach Spam oder kompromittiertem Konto aus, und zurückholen lässt es sich nicht. Immer `--data @<datei>` schreiben. Gegenprobe direkt nach dem Versand: die `size=`-Angabe der Queue-ID im Maillog des Relays gegen die Größe der `.eml` halten (`bytes` im JSON von `--send`) — ein paar hundert Bytes statt einiger KB heißt, das `@` hat gefehlt.
-- **HTML-Part:** `--html-file` ist **optional**. Fehlt es, baut der Helper den HTML-Part aus dem Text (Leerzeilen werden `<p>`, einfache Umbrüche `<br>`). **Niemals dieselbe Datei an `--text-file` und `--html-file` geben** — der HTML-Part hätte dann kein einziges Tag und käme beim Empfänger als eine einzige Zeile an („in einer Wurst"), inklusive Tabellen und Kennwortlisten. Der Helper erkennt diesen Fall, warnt auf stderr und wandelt um; die Warnung ist trotzdem ein Grund, den Aufruf zu korrigieren.
+- **HTML-Part:** `--html-file` ist **optional**. Fehlt es, baut der Helper den HTML-Part aus dem Text (Leerzeilen werden `<p>`, einfache Umbrüche `<br>`, Zeilen mit `* ` eine Aufzählung `<ul>`, Zeilen mit `1. ` eine nummerierte Liste `<ol>`, `*x*` kursiv `<em>`; eine eingerückte Zeile ohne Marker setzt den Listenpunkt davor fort). **Niemals dieselbe Datei an `--text-file` und `--html-file` geben** — der HTML-Part hätte dann kein einziges Tag und käme beim Empfänger als eine einzige Zeile an („in einer Wurst"), inklusive Tabellen und Kennwortlisten. Der Helper erkennt diesen Fall, warnt auf stderr und wandelt um; die Warnung ist trotzdem ein Grund, den Aufruf zu korrigieren.
 - **Signatur:** wird automatisch aus `~/.claude/swaks-signature.*` (bzw. projektlokal `.claude/`) aufgelöst – die `--sig-*-file`-Zeilen sind **optional** und nur als expliziter Override nötig. Ganz weglassen: `--no-sig`.
 - **Antwort auf eine Mail:** `--quote-text-file` / `--quote-html-file` hängen den Zitatblock **unter** Body und Signatur an (Top-Posting), `--in-reply-to` / `--references` setzen die Threading-Header. Der Quote wird **nicht getippt**, sondern mit `imap quote` erzeugt — siehe eigener Abschnitt unten.
 - **Anhänge:** pro Datei ein `--attach <pfad>` an `build_mail.py` – dann wird `multipart/mixed` um das Text+HTML-Part gelegt (MIME-Type wird automatisch erraten):
@@ -353,7 +352,7 @@ Die vollstaendige Optionsreferenz liegt daneben und wird bei Bedarf gelesen:
 
 1. **Empfänger auflösen:** Bei einer **Antwort** `python3 ~/.claude/skills/imap/imap contacts <uid> -a <konto>` — sammelt die Adressen des ganzen Threads über die `References`-Kette und über alle Konten hinweg (die eigene Adresse gehört beim Envelope meist heraus). Bei einer **neuen Mail an einen Namen** `grep -i <name> .claude/swaks-contacts.tsv` (auch `~/.claude/`); die Datei ist optional. Kein Treffer, keine Datei oder ein unklarer Kreis: nachfragen, nicht raten.
 2. **Versandart wählen:** Default ist **Multipart (Text + HTML)** via `build_mail.py`. Nur reinen Text senden, wenn der User das will oder es rein um einen Dateiversand ohne formatierten Body geht.
-3. **Body erstellen:** Versand-Verzeichnis mit `mktemp -d` anlegen (kein fester Pfad, siehe „Arbeitsverzeichnis"), Text- und HTML-Body dort ablegen (ohne Signatur). HTML schlicht halten; liegt nur Text vor, `--html-file` weglassen statt die Textdatei doppelt anzugeben.
+3. **Body erstellen:** Versand-Verzeichnis mit `mktemp -d` anlegen (kein fester Pfad, siehe „Arbeitsverzeichnis"), Text-Body dort ablegen (ohne Signatur), den HTML-Part baut der Helper daraus. Eigenes `--html-file` nur für Tabellen oder Links, nie die Textdatei doppelt angeben.
 4. **Signatur:** wird automatisch aufgelöst (global `~/.claude/swaks-signature.*`, projektlokal `.claude/` mit Vorrang) – nichts zu übergeben. Unter der eigenen Adresse des Nutzers **immer** dranlassen (globale Signatur = dessen persönliche). `--no-sig` nur bei explizitem "ohne Signatur" oder einem **dritten** Absender (weder der Nutzer noch Claude); für eine abweichende Signatur explizit `--sig-text-file`/`--sig-html-file`.
 5. Fehlende Angaben aus dem Kontext ableiten (Betreff, Body, Anhänge).
 6. Befehl zusammenbauen und dem Nutzer kurz zeigen; auf Bestätigung warten – außer der Nutzer hat bereits „ja" gesagt oder den Versand klar angeordnet.
