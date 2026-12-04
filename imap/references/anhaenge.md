@@ -2,6 +2,9 @@
 
 Anhänge auflisten, herausschreiben und aus der Mail im Postfach entfernen.
 
+Inhalt: Anhänge (Ablage, Inline-Teile, Bildschirmkopien, Dateinamen) - Anhang
+aus der Mail entfernen - Rezept: Anhang an einen Kanboard-Task.
+
 ## Anhänge
 
 `attachments` listet, `save-attachment` schreibt heraus:
@@ -35,6 +38,15 @@ Rechnung. `--include-inline` zeigt bzw. schreibt sie mit. Weil der Index über
 sagt, wie viele Teile ausgeblendet sind. Ein per `--name`/`--index`
 ausdrücklich benannter Teil wird immer geliefert, auch wenn er inline ist --
 der Filter gilt nur für `--all`.
+
+**Bildschirmkopien im Mailtext** sind fast immer Inline-Teile: `attachments`
+meldet dann "keine Anhänge" bzw. nur ausgeblendete Teile. Für eine Mail, von der
+nur die Message-ID bekannt ist (eingefügter Mailtext):
+
+```
+python3 "$SKILL_DIR/imap" find -m "<abc@example.org>" --json
+python3 "$SKILL_DIR/imap" save-attachment <uid> -a <konto> -f <ordner> --all --include-inline
+```
 
 **Dateinamen** kommen aus der Mail und damit vom Absender. Sie werden nach RFC
 2231 (`filename*=utf-8''...`) und RFC 2047 (`=?utf-8?B?...?=`) dekodiert, damit

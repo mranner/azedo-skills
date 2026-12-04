@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.42
+
+- imap: `references/anhaenge.md` nennt Bildschirmkopien im Mailtext als Inline-Teile und den Ablauf für eine Mail mit bekannter Message-ID: `find -m` → `save-attachment --all --include-inline`; Inhaltsangabe ergänzt
+
 ### 1.76.41
 
 - kimai: `add-shortcut` legt das fehlende Verzeichnis der Shortcut-Datei selbst an, statt mit `FileNotFoundError` abzubrechen; ohne `--file` und ohne Fund bei der Aufwärtssuche entsteht `.claude/kimai-shortcuts.json` im cwd, statt dass der Aufruf abbricht. SKILL.md Workflow Schritt 7 nachgezogen
