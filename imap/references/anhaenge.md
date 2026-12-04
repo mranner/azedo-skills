@@ -40,12 +40,12 @@ ausdrücklich benannter Teil wird immer geliefert, auch wenn er inline ist --
 der Filter gilt nur für `--all`.
 
 **Bildschirmkopien im Mailtext** sind fast immer Inline-Teile: `attachments`
-meldet dann "keine Anhänge" bzw. nur ausgeblendete Teile. Für eine Mail, von der
-nur die Message-ID bekannt ist (eingefügter Mailtext):
+meldet dann "keine Anhänge" bzw. nur ausgeblendete Teile. Ist nur die
+Message-ID bekannt (eingefügter Mailtext), löst `-m` Konto, Ordner und UID
+selbst auf, wie bei `quote`:
 
 ```
-python3 "$SKILL_DIR/imap" find -m "<abc@example.org>" --json
-python3 "$SKILL_DIR/imap" save-attachment <uid> -a <konto> -f <ordner> --all --include-inline
+python3 "$SKILL_DIR/imap" save-attachment -m "<abc@example.org>" --all --include-inline
 ```
 
 **Dateinamen** kommen aus der Mail und damit vom Absender. Sie werden nach RFC

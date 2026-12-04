@@ -39,7 +39,7 @@ ohne `--account` alle Konten ab. Einrichtung, Keystore und Kontonamen im Detail:
 | `read <uid> --headers` | alle Rohheader statt der Kopfzeilen-Auswahl |
 | `read <uid> --raw` | komplette unbearbeitete Nachricht (Header + Body) |
 | `attachments <uid> -a <konto>` | Anhänge auflisten (Index, Name, Typ, Größe); eingebettete Bilder (`cid:image001.png`) erst mit `--include-inline` |
-| `save-attachment <uid> -a <konto>` | Anhang herausschreiben |
+| `save-attachment <uid> -a <konto>` | Anhang herausschreiben; `-m <message-id>` statt UID |
 
 ```
 python3 "$SKILL_DIR/imap" list --json                     # beide Konten
@@ -254,7 +254,8 @@ ok / einzeln anpassen?
   meint dort eine andere Mail. Zu jeder UID gehört deshalb `-f <ordner>`,
   sobald sie nicht aus der INBOX stammt -- ein fehlendes `-f` liefert keinen
   Fehler, sondern die falsche Mail. Wo nur die Message-ID bekannt ist, `find`
-  bzw. `quote --message-id` verwenden, statt die UID zu suchen.
+  bzw. `--message-id` bei `quote`, `contacts` und `save-attachment`
+  verwenden, statt die UID zu suchen.
 - **Start-Marker eines Testlaufs ist `next-uid`.** Vor dem Lauf `S` merken,
   danach liefert `list --since-uid S` genau die neuen Mails - unabhängig von
   Date-Header und Zeitzone. `list -n 1` taugt dafür nicht: es liefert die

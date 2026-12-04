@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.42
+### 1.76.43
 
-- imap: `references/anhaenge.md` nennt Bildschirmkopien im Mailtext als Inline-Teile und den Ablauf für eine Mail mit bekannter Message-ID: `find -m` → `save-attachment --all --include-inline`; Inhaltsangabe ergänzt
+- imap: `save-attachment -m <message-id>` löst Konto, Ordner und UID selbst auf, wie bei `quote` und `contacts`; spart bei eingefügten Mails den `find`-Schritt. `references/anhaenge.md` und SKILL.md nachgezogen

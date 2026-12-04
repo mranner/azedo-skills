@@ -3,7 +3,7 @@
 # IMAP-Helper für Posteingang-Triage
 # Liest Zugangsdaten aus muttrc, arbeitet gegen mehrere Konten.
 # stdlib only, keine pip-Abhängigkeiten. Lauffähig auf macOS + FreeBSD.
-# version 1.76.42
+# version 1.76.43
 
 import argparse
 import datetime
@@ -2115,9 +2115,28 @@ def target_path(part, args, multiple):
 
 
 def cmd_save_attachment(args, accounts):
-    acc = pick_account(accounts, args.account)
+    if (args.uid is None) == (args.message_id is None):
+        die("genau eines von <uid> oder --message-id angeben")
+
+    folder = args.folder or "INBOX"
+    if args.message_id:
+
+        # UIDs sind ordner-lokal - der Ordner kommt aus dem Treffer, nicht aus
+        # dem Default INBOX (siehe quote)
+
+        hits = locate_message_id(accounts, normalize_message_id(args.message_id),
+                                 args.account, args.folder)
+        if not hits:
+            die(f"keine Mail mit Message-ID {normalize_message_id(args.message_id)} gefunden")
+        hit = hits[0]
+        acc = pick_account(accounts, hit["account"])
+        uid, folder = hit["uid"], hit["folder"]
+    else:
+        acc = pick_account(accounts, args.account)
+        uid = args.uid
+
     with Account(acc) as a:
-        parts = a.attachments(args.uid, args.folder)
+        parts = a.attachments(uid, folder)
 
     try:
         chosen = select_parts(parts, args)
@@ -2140,8 +2159,8 @@ def cmd_save_attachment(args, accounts):
     if args.json:
         out_json({
             "account": acc["alias"],
-            "folder": args.folder,
-            "uid": args.uid,
+            "folder": folder,
+            "uid": uid,
             "saved": saved,
         })
         return
@@ -2810,9 +2829,13 @@ def build_parser():
 
     sp = sub.add_parser("save-attachment", parents=[common],
                         help="Anhang speichern (Default .tmp/ im Arbeitsverzeichnis)")
-    sp.add_argument("uid", type=int)
+    sp.add_argument("uid", type=int, nargs="?",
+                    help="UID im gewählten Ordner; alternativ --message-id")
+    sp.add_argument("--message-id", "-m",
+                    help="statt der UID; löst Konto, Ordner und UID selbst auf")
     sp.add_argument("--account", "-a")
-    sp.add_argument("--folder", "-f", default="INBOX")
+    sp.add_argument("--folder", "-f",
+                    help="Default INBOX; mit --message-id ohne Angabe alle Ordner")
     pick = sp.add_mutually_exclusive_group(required=True)
     pick.add_argument("--name", help="Dateiname laut 'attachments'")
     pick.add_argument("--index", type=int, help="Index laut 'attachments'")

@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.43
+
+- imap: `save-attachment -m <message-id>` löst Konto, Ordner und UID selbst auf, wie bei `quote` und `contacts`; spart bei eingefügten Mails den `find`-Schritt. `references/anhaenge.md` und SKILL.md nachgezogen
+
 ### 1.76.42
 
 - imap: `references/anhaenge.md` nennt Bildschirmkopien im Mailtext als Inline-Teile und den Ablauf für eine Mail mit bekannter Message-ID: `find -m` → `save-attachment --all --include-inline`; Inhaltsangabe ergänzt
