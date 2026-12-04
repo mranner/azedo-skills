@@ -3,7 +3,7 @@
 # IMAP-Helper für Posteingang-Triage
 # Liest Zugangsdaten aus muttrc, arbeitet gegen mehrere Konten.
 # stdlib only, keine pip-Abhängigkeiten. Lauffähig auf macOS + FreeBSD.
-# version 1.76.43
+# version 1.76.44
 
 import argparse
 import datetime
@@ -1393,6 +1393,26 @@ def locate_message_id(accounts, message_id, account=None, folder=None,
     return sorted(hits, key=lambda m: m["deleted"])
 
 
+def resolve_uid(args, accounts):
+    """Konto, UID und Ordner aus <uid> oder --message-id bestimmen.
+
+    UIDs sind ordner-lokal: mit --message-id kommt der Ordner aus dem Treffer,
+    nicht aus dem Default INBOX - sonst trifft der Befehl eine fremde Mail
+    derselben Nummer, ohne dass etwas fehlschlägt."""
+    if (args.uid is None) == (args.message_id is None):
+        die("genau eines von <uid> oder --message-id angeben")
+
+    if not args.message_id:
+        return pick_account(accounts, args.account), args.uid, args.folder or "INBOX"
+
+    mid = normalize_message_id(args.message_id)
+    hits = locate_message_id(accounts, mid, args.account, args.folder)
+    if not hits:
+        die(f"keine Mail mit Message-ID {mid} gefunden")
+    hit = hits[0]
+    return pick_account(accounts, hit["account"]), hit["uid"], hit["folder"]
+
+
 def out_json(obj):
     print(json.dumps(obj, indent=2, ensure_ascii=False))
 
@@ -1581,26 +1601,7 @@ def cmd_quote(args, accounts):
     Das Zitat wird generiert, nicht formuliert: händisch getippte '> '-Präfixe
     weichen bei jeder Mail leicht ab. Anhänge werden nicht zitiert, BODY.PEEK
     lässt den Ungelesen-Status unangetastet."""
-    if (args.uid is None) == (args.message_id is None):
-        die("genau eines von <uid> oder --message-id angeben")
-
-    folder = args.folder or "INBOX"
-    if args.message_id:
-
-        # UIDs sind ordner-lokal: der Ordner kommt aus dem Treffer, nicht aus
-        # dem Default INBOX - sonst zitiert quote eine fremde Mail derselben
-        # Nummer, ohne dass etwas fehlschlägt
-
-        hits = locate_message_id(accounts, normalize_message_id(args.message_id),
-                                 args.account, args.folder)
-        if not hits:
-            die(f"keine Mail mit Message-ID {normalize_message_id(args.message_id)} gefunden")
-        hit = hits[0]
-        acc = pick_account(accounts, hit["account"])
-        uid, folder = hit["uid"], hit["folder"]
-    else:
-        acc = pick_account(accounts, args.account)
-        uid = args.uid
+    acc, uid, folder = resolve_uid(args, accounts)
 
     with Account(acc) as a:
         raw = a.peek_raw(uid, folder)
@@ -1770,26 +1771,7 @@ def cmd_contacts(args, accounts):
     dem Verteiler taucht oft nur in einer einzigen älteren Nachricht auf.
     Von Hand ist das ein Abklappern der References-Kette mit je einem Aufruf
     pro Mail (CR4613) - hier ist es einer, mit einem Login."""
-    if (args.uid is None) == (args.message_id is None):
-        die("genau eines von <uid> oder --message-id angeben")
-
-    folder = args.folder or "INBOX"
-
-    if args.message_id:
-
-        # UIDs sind ordner-lokal - der Ordner kommt aus dem Treffer, nicht aus
-        # dem Default INBOX (siehe quote)
-
-        hits = locate_message_id(accounts, normalize_message_id(args.message_id),
-                                 args.account, args.folder)
-        if not hits:
-            die(f"keine Mail mit Message-ID {normalize_message_id(args.message_id)} gefunden")
-        hit = hits[0]
-        acc = pick_account(accounts, hit["account"])
-        uid, folder = hit["uid"], hit["folder"]
-    else:
-        acc = pick_account(accounts, args.account)
-        uid = args.uid
+    acc, uid, folder = resolve_uid(args, accounts)
 
     contacts = {}
     mails = []
@@ -2115,25 +2097,7 @@ def target_path(part, args, multiple):
 
 
 def cmd_save_attachment(args, accounts):
-    if (args.uid is None) == (args.message_id is None):
-        die("genau eines von <uid> oder --message-id angeben")
-
-    folder = args.folder or "INBOX"
-    if args.message_id:
-
-        # UIDs sind ordner-lokal - der Ordner kommt aus dem Treffer, nicht aus
-        # dem Default INBOX (siehe quote)
-
-        hits = locate_message_id(accounts, normalize_message_id(args.message_id),
-                                 args.account, args.folder)
-        if not hits:
-            die(f"keine Mail mit Message-ID {normalize_message_id(args.message_id)} gefunden")
-        hit = hits[0]
-        acc = pick_account(accounts, hit["account"])
-        uid, folder = hit["uid"], hit["folder"]
-    else:
-        acc = pick_account(accounts, args.account)
-        uid = args.uid
+    acc, uid, folder = resolve_uid(args, accounts)
 
     with Account(acc) as a:
         parts = a.attachments(uid, folder)

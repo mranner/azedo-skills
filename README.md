@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.43
+### 1.76.44
 
-- imap: `save-attachment -m <message-id>` löst Konto, Ordner und UID selbst auf, wie bei `quote` und `contacts`; spart bei eingefügten Mails den `find`-Schritt. `references/anhaenge.md` und SKILL.md nachgezogen
+- imap: Auflösung von `<uid>` bzw. `--message-id` zu Konto, UID und Ordner in `resolve_uid()` zusammengeführt; `quote`, `contacts` und `save-attachment` nutzen sie statt je einer eigenen Kopie. Verhalten unverändert
