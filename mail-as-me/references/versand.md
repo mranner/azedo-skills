@@ -94,7 +94,7 @@ prüfen".
 `--verify` und `--send` laufen unverändert.
 
 **Den HTML-Part baut `build_mail.py` aus dem Text:** Absätze, `*Label:*` kursiv,
-`* `-Zeilen als Aufzählung, `1. `-Zeilen als nummerierte Liste. Kein eigenes
+`* `-Zeilen als Aufzählung, fortlaufend nummerierte Zeilen als Liste. Kein eigenes
 `body.html` schreiben und nie die Textdatei ein zweites Mal an `--html-file`
 geben - ein HTML-Part aus rohem Text kommt beim Empfänger in einer einzigen
 Zeile an.

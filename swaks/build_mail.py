@@ -6,7 +6,7 @@
 # um das alternative-Part gelegt. Bei einer Antwort kommt der Zitatblock aus
 # `imap quote` unter Body und Signatur (Top-Posting), die Threading-Header
 # In-Reply-To und References haengen die Antwort an den bestehenden Thread.
-# version 1.76.45
+# version 1.76.46
 
 import argparse
 import hashlib
@@ -539,48 +539,81 @@ def inline_html(line):
     return EM_RE.sub(r"<em>\1</em>", html_escape(line.strip()))
 
 
+def numbered_items(lines):
+    """Indizes der Zeilen, die als Punkt einer nummerierten Liste gelten.
+
+    '3. Dezember ist der Termin' am Zeilenanfang ist Fliesstext. Eine Liste
+    ist erst eine fortlaufende Folge: zwei Zeilen n und n+1 ohne Leerzeile
+    oder Fliesstext dazwischen (eingerueckte Folgezeilen zaehlen nicht), oder
+    die Fortsetzung der zuletzt erkannten Liste, auch nach einem Absatz."""
+    nums = {}
+    for i, line in enumerate(lines):
+        m = NUMBERED_RE.match(line)
+        if m:
+            nums[i] = int(m.group(1))
+
+    accepted = set()
+    prev = None
+    for i, line in enumerate(lines):
+        if i in nums:
+            if prev is not None and nums[i] == nums[prev] + 1:
+                accepted.update((prev, i))
+            prev = i
+        elif not line.strip() or not line[:1].isspace():
+            prev = None
+
+    last = None
+    for i in sorted(nums):
+        if i not in accepted and last is not None and nums[i] == last + 1:
+            accepted.add(i)
+        if i in accepted:
+            last = nums[i]
+    return accepted
+
+
 def text_to_html(text):
     """Text in HTML umwandeln — der freundliche Weg fuer 'ich habe nur
     Text': Leerzeilen trennen <p>, einfache Umbrueche werden zu <br>,
-    '* '-Zeilen zu <ul>, '1. '-Zeilen zu <ol>, *x* zu <em>. Eine eingerueckte
-    Zeile ohne Marker setzt den Listenpunkt davor fort."""
-    blocks = re.split(r"\n\s*\n", text.strip("\n"))
+    '* '-Zeilen zu <ul>, fortlaufend nummerierte Zeilen zu <ol> (siehe
+    numbered_items), *x* zu <em>. Eine eingerueckte Zeile ohne Marker setzt
+    den Listenpunkt davor fort."""
+    lines = text.strip("\n").split("\n")
+    numbered = numbered_items(lines)
     out = []
 
-    for block in blocks:
+    # Teile eines Blocks: ("p", [zeilen]) oder ("ul"/"ol", start, [punkte]);
+    # eine Leerzeile schliesst den Block
 
-        # Teile eines Blocks: ("p", [zeilen]) oder ("ul"/"ol", start, [punkte])
+    parts = []
 
-        parts = []
+    for i, line in enumerate(lines + [""]):
+        if not line.strip():
+            for part in parts:
+                if part[0] == "p":
+                    out.append("<p>" + "<br>\n".join(part[1]) + "</p>")
+                    continue
+                kind, start, items = part
+                attr = f' start="{start}"' if kind == "ol" and start != "1" else ""
+                lis = "\n".join("<li>" + "<br>\n".join(it) + "</li>" for it in items)
+                out.append(f"<{kind}{attr}>\n{lis}\n</{kind}>")
+            parts = []
+            continue
+        b = BULLET_RE.match(line)
+        n = NUMBERED_RE.match(line) if i in numbered else None
+        kind = "ul" if b else "ol" if n else None
 
-        for line in block.split("\n"):
-            if not line.strip():
-                continue
-            b = BULLET_RE.match(line)
-            n = NUMBERED_RE.match(line)
-            kind = "ul" if b else "ol" if n else None
-
-            if kind:
-                item = [inline_html(b.group(1) if b else n.group(2))]
-                if parts and parts[-1][0] == kind:
-                    parts[-1][2].append(item)
-                else:
-                    parts.append((kind, n.group(1) if n else "1", [item]))
-            elif line[:1].isspace() and parts and parts[-1][0] != "p":
-                parts[-1][2][-1].append(inline_html(line))
-            elif parts and parts[-1][0] == "p":
-                parts[-1][1].append(inline_html(line))
+        if kind:
+            item = [inline_html(b.group(1) if b else n.group(2))]
+            if parts and parts[-1][0] == kind:
+                parts[-1][2].append(item)
             else:
-                parts.append(("p", [inline_html(line)]))
-
-        for part in parts:
-            if part[0] == "p":
-                out.append("<p>" + "<br>\n".join(part[1]) + "</p>")
-                continue
-            kind, start, items = part
-            attr = f' start="{start}"' if kind == "ol" and start != "1" else ""
-            lis = "\n".join("<li>" + "<br>\n".join(i) + "</li>" for i in items)
-            out.append(f"<{kind}{attr}>\n{lis}\n</{kind}>")
+                parts.append((kind, n.group(1) if n else "1", [item]))
+        elif line[:1].isspace() and parts and parts[-1][0] != "p":
+            parts[-1][2][-1].append(inline_html(line))
+        elif parts and parts[-1][0] == "p":
+            parts[-1][1].append(inline_html(line))
+        else:
+            parts.append(("p", [inline_html(line)]))
 
     return "\n".join(out) + "\n" if out else ""
 

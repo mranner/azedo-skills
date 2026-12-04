@@ -42,7 +42,7 @@ python3 $B \
 python3 $B --send $M/mail.eml --to <empfaenger> --from <absender>
 ```
 
-Den HTML-Part baut der Helper aus dem Text (Leerzeilen werden `<p>`, einfache Umbrüche `<br>`, Zeilen mit `* ` eine Aufzählung `<ul>`, Zeilen mit `1. ` eine nummerierte Liste `<ol>`, `*x*` kursiv `<em>`), solange `--html-file` fehlt. Eine reine Text-Mail ohne
+Den HTML-Part baut der Helper aus dem Text (Leerzeilen werden `<p>`, einfache Umbrüche `<br>`, Zeilen mit `* ` eine Aufzählung `<ul>`, fortlaufend nummerierte Zeilen eine Liste `<ol>`, `*x*` kursiv `<em>`), solange `--html-file` fehlt. Eine reine Text-Mail ohne
 HTML-Part entsteht dabei nicht - der Regelweg ist immer `multipart/alternative`.
 
 ## Mehrere Empfänger
