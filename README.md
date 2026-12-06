@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.46
+### 1.76.47
 
-- swaks: Nummerierte Zeilen werden im HTML-Part nur noch zur Liste, wenn sie fortlaufend sind (n und n+1 direkt untereinander, oder Fortsetzung der zuletzt erkannten Liste). Ein einzelnes „3. Dezember …" am Zeilenanfang bleibt Fließtext
+- wp-azedo, wp-cli: Hinweis, dass ein Snippet für `wp eval-file -` mit `<?php` beginnen muss. Ohne die Zeile gibt wp-cli den Code nur als Text aus, ohne Fehler und mit Exit-Code 0

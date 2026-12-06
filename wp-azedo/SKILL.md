@@ -82,6 +82,7 @@ node ~/.claude/skills/wp-project-triage/scripts/detect_wp_project.mjs
   ein offizieller Skill `phpcs --standard=WordPress` verlangt, gilt das nicht.
 - **WP-CLI im Jail:** PHP-Code per `wp eval-file -` über stdin übergeben, nicht
   per `wp eval '…'` - das Quoting über SSH und Jail zerlegt den Code sonst.
+  Der Code beginnt mit `<?php`, sonst kommt er nur als Text zurück (Exit-Code 0).
 - **WP-CLI als wwwuser, nie mit `--allow-root`:** `iocage exec -U <wwwuser>` bzw.
   `sudo -u <wwwuser>` (Begründung in `wp-cli`).
 - **Sprache vor Core-Updates prüfen:** `wp core update --locale=de_DE` stellt

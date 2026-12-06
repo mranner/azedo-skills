@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.47
+
+- wp-azedo, wp-cli: Hinweis, dass ein Snippet für `wp eval-file -` mit `<?php` beginnen muss. Ohne die Zeile gibt wp-cli den Code nur als Text aus, ohne Fehler und mit Exit-Code 0
+
 ### 1.76.46
 
 - swaks: Nummerierte Zeilen werden im HTML-Part nur noch zur Liste, wenn sie fortlaufend sind (n und n+1 direkt untereinander, oder Fortsetzung der zuletzt erkannten Liste). Ein einzelnes „3. Dezember …" am Zeilenanfang bleibt Fließtext

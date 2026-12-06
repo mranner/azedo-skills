@@ -151,6 +151,8 @@ stdin an `wp eval-file -` geben:
 <zugriff> wp --path=<docroot> eval-file - [<arg1> ...] < snippet.php
 ```
 
+- Das Snippet beginnt mit `<?php`: `eval-file` liest es wie ein Include, ohne die
+  Zeile kommt der Code nur als Text zurück - kein Fehler, Exit-Code 0
 - Kein Quoting über mehrere Shells - das PHP kommt unverändert an
 - Keine Datei auf dem Zielsystem, die abgelegt und wieder gelöscht werden muss
 - Argumente nach dem `-` stehen im Snippet in `$args`
