@@ -58,7 +58,7 @@ nichts wird hartcodiert. IP=little-endian hex, Identity/Version/Modell/Serial=he
 
 Jeder View-Befehl nimmt genau ein Ziel:
 
-- **Inventory-Name:** `swos sys swvs1` -- aufgeloest ueber `inventory.json` (IP, Modus, Jump, Credential).
+- **Inventory-Name:** `swos sys sw-jump` -- aufgeloest ueber `inventory.json` (IP, Modus, Jump, Credential).
 - **Ad-hoc live:** `swos sys --ip 192.0.2.215 --mode direct [--password '' --user admin]`
   bzw. `--mode ssh-curl --jump gateway.example.at --password …`.
 - **Offline:** `swos sys --swb /pfad/backup.swb`.
@@ -83,11 +83,11 @@ swos backup <ziel> [--output <pfad>]  # Live-Backup ziehen (GET /backup.swb), De
 Beispiele:
 
 ```bash
-python3 "$SKILL_DIR/swos" all swvs1                      # ssh-curl via gatekeeper
-python3 "$SKILL_DIR/swos" ports css610test              # direct
-python3 "$SKILL_DIR/swos" vlan --swb ~/.tmp/swb/swvs1.swb
-python3 "$SKILL_DIR/swos" raw css326test '!dhost.b'
-python3 "$SKILL_DIR/swos" backup swvs1 --output ~/.tmp/swvs1.swb
+python3 "$SKILL_DIR/swos" all sw-jump                    # ssh-curl via gatekeeper
+python3 "$SKILL_DIR/swos" ports sw-direct                # direct
+python3 "$SKILL_DIR/swos" vlan --swb ~/.tmp/swb/sw-jump.swb
+python3 "$SKILL_DIR/swos" raw sw-direct '!dhost.b'
+python3 "$SKILL_DIR/swos" backup sw-jump --output ~/.tmp/sw-jump.swb
 ```
 
 `backup` holt den Endpoint `/backup.swb` **roh** (keine Blob-Parse, direkter Byte-Dump) —
@@ -276,8 +276,8 @@ alternativ `~/.config/swos-inventory.json`. Vorlage: `inventory.example.json`.
     "site1": { "user": "admin", "password_env": "SWOS_PW_SITE1" }
   },
   "switches": {
-    "css610test": { "ip": "192.0.2.215", "mode": "direct", "password": "" },
-    "swvs1": { "ip": "198.51.100.4", "mode": "ssh-curl",
+    "sw-direct": { "ip": "192.0.2.215", "mode": "direct", "password": "" },
+    "sw-jump": { "ip": "198.51.100.4", "mode": "ssh-curl",
                "jump": "gatekeeper.example.com", "cred": "site1" }
   }
 }

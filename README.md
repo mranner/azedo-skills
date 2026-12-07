@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.52
+### 1.76.53
 
-- swos: Beispiel-IPs in SKILL.md und `inventory.example.json` durch Dokumentationsadressen (RFC 5737) ersetzt
+- swos: Switch-Namen in den Beispielen von SKILL.md durch die Platzhalter aus `inventory.example.json` ersetzt (`sw-direct`, `sw-jump`)

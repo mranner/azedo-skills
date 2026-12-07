@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.53
+
+- swos: Switch-Namen in den Beispielen von SKILL.md durch die Platzhalter aus `inventory.example.json` ersetzt (`sw-direct`, `sw-jump`)
+
 ### 1.76.52
 
 - swos: Beispiel-IPs in SKILL.md und `inventory.example.json` durch Dokumentationsadressen (RFC 5737) ersetzt
