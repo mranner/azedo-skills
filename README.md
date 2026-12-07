@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.47
+### 1.76.48
 
-- wp-azedo, wp-cli: Hinweis, dass ein Snippet für `wp eval-file -` mit `<?php` beginnen muss. Ohne die Zeile gibt wp-cli den Code nur als Text aus, ohne Fehler und mit Exit-Code 0
+- wp-cli: `references/befehle.md` warnt, dass `wp rewrite flush --hard` ohne `apache_modules` in einer `wp-cli.yml` `Success` meldet, die `.htaccess` aber unverändert lässt; Verweis auf die Wiki-Procedure

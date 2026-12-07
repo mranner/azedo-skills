@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.48
+
+- wp-cli: `references/befehle.md` warnt, dass `wp rewrite flush --hard` ohne `apache_modules` in einer `wp-cli.yml` `Success` meldet, die `.htaccess` aber unverändert lässt; Verweis auf die Wiki-Procedure
+
 ### 1.76.47
 
 - wp-azedo, wp-cli: Hinweis, dass ein Snippet für `wp eval-file -` mit `<?php` beginnen muss. Ohne die Zeile gibt wp-cli den Code nur als Text aus, ohne Fehler und mit Exit-Code 0

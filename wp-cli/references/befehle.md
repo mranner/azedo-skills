@@ -105,6 +105,11 @@ wp transient delete --expired               # Nur abgelaufene Transients
 wp rewrite flush                            # Rewrite-Rules neu generieren
 ```
 
+**`wp rewrite flush --hard` schreibt die `.htaccess` nur mit `apache_modules`.** Ohne
+`apache_modules: [mod_rewrite]` in einer `wp-cli.yml` meldet der Befehl `Success` und
+leert die Regeln in der DB, die `.htaccess` bleibt aber unverändert. Aufruf mit
+temporärer Config über `WP_CLI_CONFIG_PATH`: `/wiki query "rewrite flush --hard"`.
+
 ## Cron
 
 ```sh
