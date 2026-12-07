@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.51
+### 1.76.52
 
-- Repo-CLAUDE.md: Die drei `rg`-Aufrufe des Leak-Checks bekommen den Pfad `.` - ohne ihn liest `rg` in einer Agent-Session STDIN und wartet still
+- swos: Beispiel-IPs in SKILL.md und `inventory.example.json` durch Dokumentationsadressen (RFC 5737) ersetzt

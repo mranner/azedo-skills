@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.52
+
+- swos: Beispiel-IPs in SKILL.md und `inventory.example.json` durch Dokumentationsadressen (RFC 5737) ersetzt
+
 ### 1.76.51
 
 - Repo-CLAUDE.md: Die drei `rg`-Aufrufe des Leak-Checks bekommen den Pfad `.` - ohne ihn liest `rg` in einer Agent-Session STDIN und wartet still

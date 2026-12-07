@@ -59,7 +59,7 @@ nichts wird hartcodiert. IP=little-endian hex, Identity/Version/Modell/Serial=he
 Jeder View-Befehl nimmt genau ein Ziel:
 
 - **Inventory-Name:** `swos sys swvs1` -- aufgeloest ueber `inventory.json` (IP, Modus, Jump, Credential).
-- **Ad-hoc live:** `swos sys --ip 192.168.201.215 --mode direct [--password '' --user admin]`
+- **Ad-hoc live:** `swos sys --ip 192.0.2.215 --mode direct [--password '' --user admin]`
   bzw. `--mode ssh-curl --jump gateway.example.at --password …`.
 - **Offline:** `swos sys --swb /pfad/backup.swb`.
 
@@ -276,8 +276,8 @@ alternativ `~/.config/swos-inventory.json`. Vorlage: `inventory.example.json`.
     "site1": { "user": "admin", "password_env": "SWOS_PW_SITE1" }
   },
   "switches": {
-    "css610test": { "ip": "192.168.201.215", "mode": "direct", "password": "" },
-    "swvs1": { "ip": "10.1.13.4", "mode": "ssh-curl",
+    "css610test": { "ip": "192.0.2.215", "mode": "direct", "password": "" },
+    "swvs1": { "ip": "198.51.100.4", "mode": "ssh-curl",
                "jump": "gatekeeper.example.com", "cred": "site1" }
   }
 }
