@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.51
+
+- Repo-CLAUDE.md: Die drei `rg`-Aufrufe des Leak-Checks bekommen den Pfad `.` - ohne ihn liest `rg` in einer Agent-Session STDIN und wartet still
+
 ### 1.76.50
 
 - kimai: SKILL.md nennt Python ≥3.9 statt ≥3.11 - das Skript nutzt nur Stdlib ohne neuere Syntax, Kimai-Zeitstempel mit Offset laufen über `parse_kimai_dt()`

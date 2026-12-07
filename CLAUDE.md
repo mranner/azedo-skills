@@ -45,10 +45,13 @@ Vor jedem Push prüfen — die Muster, die in der Praxis durchgerutscht sind:
 
 ```bash
 git diff --stat @{u}..    # nur die eigenen Aenderungen pruefen, nicht die Historie
-rg -n -o '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' -g '!.git' | grep -Ev 'example|@azedo\.at'
-rg -n '\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b' -g '!.git'
-rg -n -f ~/.claude/kundendomains.txt -g '!.git'    # Liste liegt ausserhalb des Repos
+rg -n -o '[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}' -g '!.git' . | grep -Ev 'example|@azedo\.at'
+rg -n '\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b' -g '!.git' .
+rg -n -f ~/.claude/kundendomains.txt -g '!.git' .    # Liste liegt ausserhalb des Repos
 ```
+
+Der Pfad `.` ist Pflicht: ohne ihn liest `rg` STDIN, sobald das kein Terminal ist - in
+einer Agent-Session wartet der Befehl dann still, statt zu suchen.
 
 Die Kundendomains stehen bewusst **nicht** hier - eine Liste im Repo waere selbst das
 Leck, das sie verhindern soll. Ohne die Datei entfaellt der dritte Lauf; dann die

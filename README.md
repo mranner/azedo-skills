@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.50
+### 1.76.51
 
-- kimai: SKILL.md nennt Python ≥3.9 statt ≥3.11 - das Skript nutzt nur Stdlib ohne neuere Syntax, Kimai-Zeitstempel mit Offset laufen über `parse_kimai_dt()`
+- Repo-CLAUDE.md: Die drei `rg`-Aufrufe des Leak-Checks bekommen den Pfad `.` - ohne ihn liest `rg` in einer Agent-Session STDIN und wartet still
