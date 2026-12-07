@@ -10,7 +10,7 @@ description: >
 
 # kanboard -- Kanboard Task-Verwaltung
 
-Tasks werden über das gebündelte Script `kanboard` (Python ≥3.11, im Skill-Verzeichnis) verwaltet.
+Tasks werden über das gebündelte Script `kanboard` (Python ≥3.9, nur Stdlib, im Skill-Verzeichnis) verwaltet.
 
 **Aufruf:** `python3 "$SKILL_DIR/kanboard" <subcommand> [options]`
 
@@ -209,6 +209,10 @@ Nach Anlage oder Änderung dem User die URL anzeigen. Die Basis-URL ergibt sich 
 - **Config-Quelle:** `KANBOARD_ENV`, sonst `.env` im Arbeitsverzeichnis (nur mit
   `KANBOARD_*`-Schlüssel), sonst `~/.env`. Bei `KANBOARD_URL not set in <pfad>`
   siehe `references/setup.md`.
+- **`Errno 65 No route to host` am Mac, obwohl `curl` die URL erreicht:** Dem
+  Homebrew-Python fehlt die macOS-Freigabe für das lokale Netzwerk, die Kanboard-URL
+  zeigt auf eine LAN-Adresse. Sofort weiter mit `/usr/bin/python3 "$SKILL_DIR/kanboard" …`;
+  die Freigabe (Datenschutz → Lokales Netzwerk) erteilt der User.
 - Dateipfade für `attach-file` müssen absolut sein.
 - Temporäre Dateien (Downloads, Optimierungen etc.) gehören ins Projekt-Verzeichnis `.tmp/`, **nicht** in `$SKILL_DIR/.tmp/`. Das Skill-Verzeichnis darf nicht als Arbeitsverzeichnis verwendet werden.
 - Fehlt `.tmp/`, mit `mkdir -m 700 .tmp` anlegen - liegt das Projekt in einem Docroot, liefert der Webserver es sonst aus.

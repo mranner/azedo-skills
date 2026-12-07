@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.49
+
+- kanboard: SKILL.md nennt Python ≥3.9 statt ≥3.11 (Skript nutzt nur Stdlib ohne neuere Syntax) und unter „Hinweise“ den Fall `Errno 65 No route to host` am Mac: Homebrew-Python fehlt die Freigabe für das lokale Netzwerk, Ausweg `/usr/bin/python3`
+
 ### 1.76.48
 
 - wp-cli: `references/befehle.md` warnt, dass `wp rewrite flush --hard` ohne `apache_modules` in einer `wp-cli.yml` `Success` meldet, die `.htaccess` aber unverändert lässt; Verweis auf die Wiki-Procedure
