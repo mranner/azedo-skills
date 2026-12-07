@@ -11,7 +11,7 @@ description: >
 
 # kimai -- Kimai Zeiterfassung
 
-Zeiterfassung, Projekte, Kunden, Aktivitäten, Tags und Teams werden über das gebündelte Script `kimai` (Python >=3.11, im Skill-Verzeichnis) verwaltet.
+Zeiterfassung, Projekte, Kunden, Aktivitäten, Tags und Teams werden über das gebündelte Script `kimai` (Python >=3.9, nur Stdlib, im Skill-Verzeichnis) verwaltet.
 
 **Aufruf:** `python3 "$SKILL_DIR/kimai" <subcommand> [options]`
 

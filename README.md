@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.49
+### 1.76.50
 
-- kanboard: SKILL.md nennt Python ≥3.9 statt ≥3.11 (Skript nutzt nur Stdlib ohne neuere Syntax) und unter „Hinweise“ den Fall `Errno 65 No route to host` am Mac: Homebrew-Python fehlt die Freigabe für das lokale Netzwerk, Ausweg `/usr/bin/python3`
+- kimai: SKILL.md nennt Python ≥3.9 statt ≥3.11 - das Skript nutzt nur Stdlib ohne neuere Syntax, Kimai-Zeitstempel mit Offset laufen über `parse_kimai_dt()`
