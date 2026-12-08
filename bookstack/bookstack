@@ -2,7 +2,7 @@
 
 # BookStack REST API helper
 # stdlib only, no pip dependencies
-# version 1.76.53
+# version 1.76.54
 
 import argparse
 import base64

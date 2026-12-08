@@ -2,7 +2,7 @@
 
 Was ins Wiki gehört und wie es dort steht. Vor jedem Schreiben vollständig lesen.
 
-**Inhalt:** Fertig heißt committet · Aufnahmefilter · Dichtegebot · Kürzen · Aktualisieren heißt ersetzen (Ablösung) · Patch-Stand mit `stale_after` · `verified` · ein Befund, eine Stelle
+**Inhalt:** Fertig heißt committet · Aufnahmefilter · Dichtegebot · Kürzen · Aktualisieren heißt ersetzen (Ablösung) · Pflichtabschnitte · Patch-Stand mit `stale_after` · `verified` · ein Befund, eine Stelle
 
 Gelten für **jedes** Schreiben ins Wiki (`harvest`, `compile`, `refactor`) und für `log.md`,
 in jedem Wiki. „Gegenstand" ist das, was der Artikel beschreibt - ein Server, ein
@@ -123,6 +123,21 @@ die Nachfolgerin (Felder laut `supersede`), ihr Text bleibt. Eine Historie im
 Artikel ist das nicht: die neue Entity erzählt die alte nicht nach, die alte wird
 nicht fortgeschrieben. Jeder andere Typ und jedes Wiki ohne `supersede` ersetzt
 wie oben.
+
+### Pflichtabschnitte stehen im selben Commit
+
+`<WIKI_ROOT>/wiki-schema.json` kann unter `sections` Abschnitte verlangen, sobald
+ein Frontmatter-Feld einen bestimmten Wert hat (Schema: Lint in der
+Subcommand-Referenz laut SKILL.md). Die Überschrift steht wörtlich wie im Schema,
+Tools greifen darauf zu.
+
+- **`derived: true`** heißt: Der Abschnitt fasst den Rest des Artikels zusammen.
+  Jede inhaltliche Änderung am Artikel prüft ihn mit und zieht ihn im selben
+  Commit nach. Ein veralteter Abschnitt fällt keinem Lint auf.
+- **`max_lines`** gilt für die nichtleeren Zeilen des Abschnitts.
+- **`harvest`**: Trägt ein Zielartikel den auslösenden Wert, fehlt aber der
+  Abschnitt, bekommt er in der Vorlage eine eigene Zeile. Ein `derived`-Abschnitt,
+  den eine Erkenntnis berührt, steht im ~Zeilen-Wert der Zeile mit.
 
 ### Patch-Stand bekommt ein `stale_after`
 

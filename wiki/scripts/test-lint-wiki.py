@@ -6,7 +6,7 @@
 test-lint-wiki.py — Testfälle für die Präfix-Auflösung, die
 Frontmatter-Verweise (references), die Abschnittsverweise, die verwaisten
 Seiten, Aussagen zum Patch-Stand, die erlaubten Feldwerte (values), die
-Ablösung (supersede), den Schrumpf-Guard (umgehängte Links) und die Sortierung
+Ablösung (supersede), die Pflichtabschnitte (sections), den Schrumpf-Guard (umgehängte Links) und die Sortierung
 von log.md in lint-wiki.py.
 
 Baut ein Wegwerf-Projekt mit zwei Geschwister-Wikis, einem Verzeichnis ohne
@@ -41,6 +41,8 @@ SCHEMA = {
     "supersede": {"types": ["entscheidung"], "status": "abgelöst", "field": "abgelöst_durch"},
     "min_links": {"entscheidung": 1},
     "index_desc_max": 40,
+    "sections": [{"when": {"field": "support", "equals": True},
+                  "heading": "## Für den Fachbereich", "derived": True, "max_lines": 2}],
 }
 
 
@@ -119,6 +121,16 @@ def build(root, home):
           "---\ntype: entscheidung\nstatus: abgelöst\nherkunft: schaetzung\n---\n\nText.\n")
     write(mathe / "wiki/artikel-abgeloest.md",
           "---\ntype: artikel\nstatus: abgelöst\n---\n\nText.\n")
+    write(mathe / "wiki/support-ok.md",
+          "---\ntype: artikel\nsupport: true\n---\n\n## Für den Fachbereich\n\nKurz.\n\n"
+          "## Intern\n\nA\nB\nC\n")
+    write(mathe / "wiki/support-fehlt.md",
+          "---\ntype: artikel\nsupport: true\n---\n\n```\n## Für den Fachbereich\n```\n\nText.\n")
+    write(mathe / "wiki/support-lang.md",
+          "---\ntype: artikel\nsupport: true\n---\n\n## Für den Fachbereich\n\nA\nB\n\n"
+          "### Detail\n\nC\n\n## Intern\n")
+    write(mathe / "wiki/support-aus.md",
+          "---\ntype: artikel\nsupport: false\n---\n\nText.\n")
     write(mathe / "index.md", "# Index\n\n- [[schriftliches-dividieren]]\n- [[grenzwert]]\n")
     # Zweite Index-Datei: zählt als Index, ihre Beschreibungen gegen index_desc_max
     write(mathe / "index-ablaeufe.md",
@@ -178,6 +190,11 @@ CASES = [
     ("wiederholt.md: Nur 1 verlinkte Ziele (Minimum: 3)", True),
     ("entscheidung-alt.md: Nur", False),
     ("entscheidung-offen.md: Nur 0 verlinkte Ziele (Minimum: 1)", True),
+    ("support-ok.md: Pflichtabschnitt", False),
+    ("support-ok.md: Abschnitt \"## Für den Fachbereich\" hat", False),
+    ("support-fehlt.md: Pflichtabschnitt \"## Für den Fachbereich\" fehlt (support: true)", True),
+    ("support-lang.md: Abschnitt \"## Für den Fachbereich\" hat 4 Zeilen (Maximum: 2)", True),
+    ("support-aus.md: Pflichtabschnitt", False),
     ("log.md:15: ## 2026-10-19 steht nach ## 2026-10-01, das Log ist neueste zuerst sortiert", True),
     ("log.md:9:", False),
     ("log.md: Abschnitte aus", False),
@@ -188,6 +205,7 @@ CASES_OHNE = [
     ("Artikel gesamt: 1", True),
     ("ohne-schema.md: status", False),
     ("ohne-schema.md: Feld", False),
+    ("Pflichtabschnitt", False),
     ("ohne-schema.md: Nur 0 verlinkte Ziele (Minimum: 3)", True),
     ("das Log ist", False),
     ("log.md: Abschnitte aus 2026-10 — mit rotate-log.py nach log/ auslagern", True),

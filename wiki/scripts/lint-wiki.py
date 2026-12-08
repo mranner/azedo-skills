@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 # stdlib only, no pip dependencies
-# version 1.76.53
+# version 1.76.54
 
 """
 lint-wiki.py — Strukturprüfung für LLM Wikis (Infra + Projekt-Doku).
@@ -25,6 +25,8 @@ Prüft:
   konfiguriert unter "references" in wiki-schema.json
 - Optional: erlaubte Werte je Feld ("values") und abgelöste Entities mit
   Verweis auf die Nachfolgerin ("supersede"), beides in wiki-schema.json
+- Optional: Pflichtabschnitte je Frontmatter-Wert, mit Zeilen-Obergrenze
+  ("sections" in wiki-schema.json)
 - Abschnittsverweise ([[x]], Abschnitt Y / Y-Abschnitt): gibt es Y in x noch?
 - Mit --check-shrink: was eine Aktualisierung gegenüber git HEAD (ohne git:
   SVN-BASE) verloren hat
@@ -80,8 +82,9 @@ def load_schema(wiki_root):
 
     Fällt auf DEFAULT_SCHEMA (Infra-Modell) zurück, wenn keine Config existiert.
     Gibt (required_fields_pro_typ, set_der_gueltigen_typen, references, values,
-    supersede, min_links, index_desc_max) zurück; references bis min_links sind
-    {} ohne Eintrag im Schema, index_desc_max ist dann None.
+    supersede, min_links, index_desc_max, sections) zurück; references bis
+    min_links sind {} ohne Eintrag im Schema, index_desc_max ist dann None,
+    sections [].
     """
     schema_file = Path(wiki_root) / "wiki-schema.json"
     if schema_file.exists():
@@ -93,7 +96,7 @@ def load_schema(wiki_root):
     required = {t: common + extra for t, extra in data["types"].items()}
     return (required, set(required.keys()), data.get("references", {}),
             data.get("values", {}), data.get("supersede", {}), data.get("min_links", {}),
-            data.get("index_desc_max"))
+            data.get("index_desc_max"), data.get("sections", []))
 
 
 def check_values(fm, values):
@@ -129,6 +132,61 @@ def check_supersede(fm, entity_type, supersede):
         return (f"status '{supersede['status']}' verlangt '{supersede['field']}' "
                 f"mit Wikilink auf die Nachfolgerin")
     return None
+
+
+def matches_when(fm, when):
+    """Trifft die Bedingung eines Pflichtabschnitts zu?
+
+    Der Frontmatter-Parser liefert Strings, das Schema JSON-Werte: true wird
+    mit "true" verglichen.
+    """
+    value = fm.get(when["field"])
+    if value is None:
+        return False
+    expected = when["equals"]
+    if isinstance(expected, bool):
+        expected = "true" if expected else "false"
+    items = value if isinstance(value, list) else [value]
+    return str(expected) in [str(i) for i in items]
+
+
+def section_lines(body, heading):
+    """Nichtleere Zeilen unter einer wörtlichen Überschrift, bis zur nächsten
+    gleicher oder höherer Ebene. None, wenn die Überschrift fehlt."""
+    level = len(heading) - len(heading.lstrip("#"))
+    count = None
+    in_fence = False
+    for line in body.splitlines():
+        if line.lstrip().startswith(("```", "~~~")):
+            in_fence = not in_fence
+        elif not in_fence and line.rstrip() == heading:
+            count = 0
+            continue
+        elif not in_fence and count is not None and re.match(rf"^#{{1,{level}}}\s", line):
+            break
+        if count is not None and line.strip():
+            count += 1
+    return count
+
+
+def check_sections(fm, body, sections):
+    """Pflichtabschnitte aus "sections" im Schema.
+
+    Gibt eine Liste (level, meldung) zurück: fehlende Überschrift ist ein
+    Fehler, Überschreitung von max_lines eine Warnung.
+    """
+    found = []
+    for spec in sections:
+        if not matches_when(fm, spec["when"]):
+            continue
+        lines = section_lines(body, spec["heading"])
+        cond = f"{spec['when']['field']}: {json.dumps(spec['when']['equals'])}"
+        if lines is None:
+            found.append(("error", f"Pflichtabschnitt \"{spec['heading']}\" fehlt ({cond})"))
+        elif spec.get("max_lines") and lines > spec["max_lines"]:
+            found.append(("warning", f"Abschnitt \"{spec['heading']}\" hat {lines} Zeilen "
+                                     f"(Maximum: {spec['max_lines']})"))
+    return found
 
 
 def read_reference_source(path):
@@ -663,7 +721,7 @@ def lint_wiki(wiki_root, check_remotes=False, check_shrink_flag=False):
 
     # Entity-Modell pro Wiki laden (Config oder Infra-Default)
     (required_fields, valid_types, references, values, supersede, min_links,
-     index_desc_max) = load_schema(wiki_root)
+     index_desc_max, sections) = load_schema(wiki_root)
     index_files = [index_file] + sorted(wiki_root.glob("index-*.md"))
 
     # Bekannte Ziele für [[<präfix>:<slug>]]-Pointer: erst die lokalen
@@ -748,6 +806,10 @@ def lint_wiki(wiki_root, check_remotes=False, check_shrink_flag=False):
         msg = check_supersede(fm, entity_type, supersede)
         if msg:
             errors.append(f"{prefix}: {msg}")
+
+        # Pflichtabschnitte (nur mit sections im Schema)
+        for level, msg in check_sections(fm, body, sections):
+            (errors if level == "error" else warnings).append(f"{prefix}: {msg}")
 
         # Wikilinks zählen — Frontmatter-Werte + Body
         fm_str = "\n".join(

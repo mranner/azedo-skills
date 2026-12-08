@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.54
+
+- wiki: Pflichtabschnitte über `sections` in `wiki-schema.json` - Lint meldet eine fehlende Überschrift bei passendem Frontmatter-Wert als Fehler und die Überschreitung von `max_lines` als Warnung; `derived`-Abschnitte ziehen Änderungen im selben Commit mit, `harvest` schlägt einen fehlenden Abschnitt als eigene Zeile vor (Schreibregeln)
+
 ### 1.76.53
 
 - swos: Switch-Namen in den Beispielen von SKILL.md durch die Platzhalter aus `inventory.example.json` ersetzt (`sw-direct`, `sw-jump`)

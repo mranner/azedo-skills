@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.53
+### 1.76.54
 
-- swos: Switch-Namen in den Beispielen von SKILL.md durch die Platzhalter aus `inventory.example.json` ersetzt (`sw-direct`, `sw-jump`)
+- wiki: Pflichtabschnitte über `sections` in `wiki-schema.json` - Lint meldet eine fehlende Überschrift bei passendem Frontmatter-Wert als Fehler und die Überschreitung von `max_lines` als Warnung; `derived`-Abschnitte ziehen Änderungen im selben Commit mit, `harvest` schlägt einen fehlenden Abschnitt als eigene Zeile vor (Schreibregeln)

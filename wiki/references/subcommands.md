@@ -285,6 +285,18 @@ Prüft:
   "supersede": {"types": ["entscheidung"], "status": "abgelöst", "field": "abgelöst_durch"}
   ```
 
+- **Pflichtabschnitte** (optional): Nur mit `sections` in der `wiki-schema.json`.
+  Hat das Feld unter `when` den Wert, muss die Überschrift `heading` wörtlich im
+  Artikel stehen (im Codeblock zählt sie nicht), sonst Fehler. Mehr nichtleere
+  Zeilen als `max_lines` bis zur nächsten Überschrift gleicher oder höherer Ebene:
+  Warnung. `derived` prüft der Lint nicht, es steuert das Mitziehen (Schreibregeln,
+  Referenz laut SKILL.md):
+
+  ```json
+  "sections": [{"when": {"field": "support", "equals": true},
+                "heading": "## Für den Fachbereich", "derived": true, "max_lines": 12}]
+  ```
+
 #### Schrumpf-Guard (`--check-shrink`)
 
 Nach einem `compile` oder `refactor` aufrufen, **bevor** committet wird:
