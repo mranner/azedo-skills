@@ -81,6 +81,25 @@ foreach ($files as $file) {
 }
 ```
 
+**`switch`-Block:** Leerzeile direkt nach `switch (...) {` und vor seiner
+schließenden `}`, außerdem zwischen den `case`-Gruppen (nach `return`/`break`,
+vor dem nächsten `case`/`default`). Durchfallende `case`-Zeilen bilden eine
+Gruppe und stehen ohne Leerzeile untereinander. So ist es im Bestandscode
+üblich, obwohl `case` selbst keine Kontrollstruktur ist.
+
+```php
+switch ($field) {
+
+	case 'zip':
+	case 'city':
+		return 'address.' . $field;
+
+	default:
+		return parent::queryField($field);
+
+}
+```
+
 ### 3. Leerzeilen nach Methoden-/Funktionsdeklarationen
 
 Nach der schließenden `}` einer Methode oder Funktion immer eine **Leerzeile**
@@ -213,6 +232,7 @@ Beachte im Beispiel:
 - **Leerzeile vor** `if`, `foreach` und **nach** deren schließendem `}`
 - **Leerzeile nach** jeder Methoden-`}` (auch vor der Klassen-`}`)
 - **Keine Leerzeile** zwischen `}` und `else` (gehören zusammen)
+- `switch` (Beispiel unter Regel 2): **Leerzeile nach** `{`, **vor** `}` und zwischen den `case`-Gruppen
 - **Leerzeile vor** `/*` und **nach** `*/` (auch zwischen DocBlock und Funktion/Property)
 - Klassen-/Methoden-Klammern auf eigener Zeile (PSR-2)
 - Kontrollstruktur-Klammern auf derselben Zeile (PSR-2)

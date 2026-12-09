@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.55
+
+- php-formatting: Regel 2 regelt Leerzeilen im `switch`-Block - nach `{`, vor `}` und zwischen den `case`-Gruppen, durchfallende `case`-Zeilen ohne Leerzeile; Kurzreferenz ergänzt
+
 ### 1.76.54
 
 - wiki: Pflichtabschnitte über `sections` in `wiki-schema.json` - Lint meldet eine fehlende Überschrift bei passendem Frontmatter-Wert als Fehler und die Überschreitung von `max_lines` als Warnung; `derived`-Abschnitte ziehen Änderungen im selben Commit mit, `harvest` schlägt einen fehlenden Abschnitt als eigene Zeile vor (Schreibregeln)
