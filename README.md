@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.55
+### 1.76.56
 
-- php-formatting: Regel 2 regelt Leerzeilen im `switch`-Block - nach `{`, vor `}` und zwischen den `case`-Gruppen, durchfallende `case`-Zeilen ohne Leerzeile; Kurzreferenz ergänzt
+- wiki: `entity_dirs` in `wiki-schema.json` nennt weitere Entity-Verzeichnisse neben `wiki/` (z.B. `text` für Textbausteine) - deren Dateien sind Linkziele, auch für `[[<wiki>:<slug>]]` aus Nachbar-Wikis, und durchlaufen Pflichtfeld-, Index- und Waisenprüfung wie Artikel; ein fehlendes Verzeichnis ist ein Fehler

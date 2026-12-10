@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 # stdlib only, no pip dependencies
-# version 1.76.55
+# version 1.76.56
 
 """
 lint-wiki.py — Strukturprüfung für LLM Wikis (Infra + Projekt-Doku).
@@ -97,6 +97,18 @@ def load_schema(wiki_root):
     return (required, set(required.keys()), data.get("references", {}),
             data.get("values", {}), data.get("supersede", {}), data.get("min_links", {}),
             data.get("index_desc_max"), data.get("sections", []))
+
+
+def load_entity_dirs(wiki_root):
+    """Verzeichnisse unter <wiki-root>, deren *.md als Entities zählen.
+
+    "entity_dirs" in wiki-schema.json, Default ["wiki"]. Weitere Einträge
+    (z.B. "text" für Textbausteine) werden Linkziele und wie Artikel geprüft.
+    """
+    schema_file = Path(wiki_root) / "wiki-schema.json"
+    if schema_file.exists():
+        return json.loads(schema_file.read_text(encoding="utf-8")).get("entity_dirs", ["wiki"])
+    return ["wiki"]
 
 
 def check_values(fm, values):
@@ -252,7 +264,8 @@ def local_wiki_slugs(wiki_path, _cache={}):
     """Slugs eines lokalen Wikis (Dateinamen ohne .md), gecacht pro Pfad."""
     key = str(wiki_path)
     if key not in _cache:
-        _cache[key] = {f.stem for f in (wiki_path / "wiki").rglob("*.md")}
+        _cache[key] = {f.stem for d in load_entity_dirs(wiki_path)
+                       for f in (wiki_path / d).rglob("*.md")}
     return _cache[key]
 
 
@@ -748,17 +761,23 @@ def lint_wiki(wiki_root, check_remotes=False, check_shrink_flag=False):
     incoming_links = defaultdict(set)
     outgoing_links = defaultdict(set)
 
-    for md_file in wiki_dir.rglob("*.md"):
-        rel_path = md_file.relative_to(wiki_dir)
-        slug = md_file.stem
-        all_slugs.add(slug)
-        fm, body = parse_frontmatter(md_file)
-        articles[slug] = {
-            "path": md_file,
-            "rel_path": rel_path,
-            "frontmatter": fm,
-            "body": body,
-        }
+    # Artikel aus wiki/ ohne Präfix, aus weiteren entity_dirs mit (text/x.md)
+    for entity_dir in load_entity_dirs(wiki_root):
+        base = wiki_root / entity_dir
+        if not base.is_dir():
+            errors.append(f"wiki-schema.json: Entity-Verzeichnis fehlt: {entity_dir}")
+            continue
+        for md_file in base.rglob("*.md"):
+            rel_path = md_file.relative_to(wiki_dir if base == wiki_dir else wiki_root)
+            slug = md_file.stem
+            all_slugs.add(slug)
+            fm, body = parse_frontmatter(md_file)
+            articles[slug] = {
+                "path": md_file,
+                "rel_path": rel_path,
+                "frontmatter": fm,
+                "body": body,
+            }
 
     # Pro Artikel prüfen
     for slug, info in articles.items():

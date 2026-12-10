@@ -201,6 +201,15 @@ Präfix gemeint ist, klärt Schritt 1 unter [Ziel-Wiki bestimmen](../SKILL.md#zi
 Das erlaubte Entity-Modell (Typen + Pflichtfelder) liest der Linter aus
 `<WIKI_ROOT>/wiki-schema.json`; fehlt die Datei, gilt das Infra-Default.
 
+Entities liegen unter `<WIKI_ROOT>/wiki/`. Weitere Verzeichnisse, etwa für
+Textbausteine, nennt `entity_dirs` (Default `["wiki"]`). Ihre Dateien sind dann
+Linkziele, auch für `[[<wiki>:<slug>]]` aus Nachbar-Wikis, und werden wie
+Artikel geprüft. Fehlt ein genanntes Verzeichnis, ist das ein Fehler:
+
+```json
+"entity_dirs": ["wiki", "text"]
+```
+
 Präfix-Pointer `[[<präfix>:<slug>]]` (siehe
 „Hints", Referenz laut SKILL.md) löst der Linter
 erst gegen die Nachbar-Wikis unter `wiki/` auf - dort wird das Ziel direkt geprüft,

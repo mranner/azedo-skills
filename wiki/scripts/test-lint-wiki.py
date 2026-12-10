@@ -6,7 +6,8 @@
 test-lint-wiki.py — Testfälle für die Präfix-Auflösung, die
 Frontmatter-Verweise (references), die Abschnittsverweise, die verwaisten
 Seiten, Aussagen zum Patch-Stand, die erlaubten Feldwerte (values), die
-Ablösung (supersede), die Pflichtabschnitte (sections), den Schrumpf-Guard (umgehängte Links) und die Sortierung
+Ablösung (supersede), die Pflichtabschnitte (sections), weitere
+Entity-Verzeichnisse (entity_dirs), den Schrumpf-Guard (umgehängte Links) und die Sortierung
 von log.md in lint-wiki.py.
 
 Baut ein Wegwerf-Projekt mit zwei Geschwister-Wikis, einem Verzeichnis ohne
@@ -31,7 +32,8 @@ LINT = Path(__file__).resolve().parent / "lint-wiki.py"
 
 SCHEMA = {
     "required_common": ["type"],
-    "types": {"artikel": [], "entscheidung": []},
+    "types": {"artikel": [], "entscheidung": [], "textbaustein": ["abschnitt"]},
+    "entity_dirs": ["wiki", "text"],
     "references": {
         "tests": {"pattern": "def {name}\\b", "path": "tests"},
         "config": {"pattern": "\"{name}\"\\s*:", "path": "config/settings.json"},
@@ -98,7 +100,8 @@ def build(root, home):
           "Kurzform eines Abschnitts: [[grenzwert]], Abschnitt Epsilon.\n"
           "Umbrochener Name: [[grenzwert]], Abschnitt „Folgen\nund Reihen\".\n"
           "Nachgestellte Form: [[grenzwert]] (Delta-Abschnitt).\n"
-          "Beschreibend, nicht geprüft: [[grenzwert]], Abschnitt zu `lim` in Folgen.\n")
+          "Beschreibend, nicht geprüft: [[grenzwert]], Abschnitt zu `lim` in Folgen.\n"
+          "Textbaustein außerhalb von wiki/: [[baustein-ok]].\n")
     write(mathe / "wiki/grenzwert.md",
           "---\ntype: artikel\n"
           "tests: [test_grenzwert, test_umbenannt]\n"
@@ -131,7 +134,13 @@ def build(root, home):
           "### Detail\n\nC\n\n## Intern\n")
     write(mathe / "wiki/support-aus.md",
           "---\ntype: artikel\nsupport: false\n---\n\nText.\n")
-    write(mathe / "index.md", "# Index\n\n- [[schriftliches-dividieren]]\n- [[grenzwert]]\n")
+    # Textbausteine unter text/ (entity_dirs): Linkziel und geprüft wie Artikel
+    write(mathe / "text/baustein-ok.md",
+          "---\ntype: textbaustein\nabschnitt: 3.2\n---\n\nText.\n")
+    write(mathe / "text/baustein-ohne.md",
+          "---\ntype: textbaustein\n---\n\nText.\n")
+    write(mathe / "index.md", "# Index\n\n- [[schriftliches-dividieren]]\n- [[grenzwert]]\n"
+          "- [[baustein-ok]]\n- [[baustein-ohne]]\n")
     # Zweite Index-Datei: zählt als Index, ihre Beschreibungen gegen index_desc_max
     write(mathe / "index-ablaeufe.md",
           "# Abläufe\n\n- [[wiederholt]] - kurz\n- [[patch-offen]] - " + "x" * 41 + "\n")
@@ -140,7 +149,8 @@ def build(root, home):
     write(root / "wiki/physik/wiki-schema.json",
           json.dumps({"required_common": ["type"], "types": {"entscheidung": []}}))
     write(root / "wiki/physik/wiki/ohne-schema.md",
-          "---\ntype: entscheidung\nstatus: abgelöst\nherkunft: schaetzung\n---\n\nText.\n")
+          "---\ntype: entscheidung\nstatus: abgelöst\nherkunft: schaetzung\n---\n\n"
+          "Nachbar-Wiki, Ziel unter text/: [[mathe:baustein-ok]].\n")
     write(root / "wiki/physik/index.md", "# Index\n\n- [[ohne-schema]]\n")
     write(mathe / "log.md",
           "# Log\n\nNeueste zuerst.\n\n- [[geschichte:gibt-es-nicht]]\n\n"
@@ -198,6 +208,13 @@ CASES = [
     ("log.md:15: ## 2026-10-19 steht nach ## 2026-10-01, das Log ist neueste zuerst sortiert", True),
     ("log.md:9:", False),
     ("log.md: Abschnitte aus", False),
+    ("Toter Wikilink [[baustein-ok]]", False),
+    ("text/baustein-ohne.md: Pflichtfeld 'abschnitt' fehlt (Typ: textbaustein)", True),
+    ("baustein-ok.md: Pflichtfeld", False),
+    ("text/baustein-ohne.md: Verwaiste Seite", True),
+    ("baustein-ok.md: Verwaiste Seite", False),
+    ("baustein-ok.md: Nicht in", False),
+    ("Entity-Verzeichnis fehlt", False),
 ]
 
 # Zweiter Lauf, Wiki ohne values/supersede: keine der neuen Meldungen
@@ -206,7 +223,8 @@ CASES_OHNE = [
     ("ohne-schema.md: status", False),
     ("ohne-schema.md: Feld", False),
     ("Pflichtabschnitt", False),
-    ("ohne-schema.md: Nur 0 verlinkte Ziele (Minimum: 3)", True),
+    ("ohne-schema.md: Nur 1 verlinkte Ziele (Minimum: 3)", True),
+    ("Toter Wikilink [[mathe:baustein-ok]]", False),
     ("das Log ist", False),
     ("log.md: Abschnitte aus 2026-10 — mit rotate-log.py nach log/ auslagern", True),
 ]
