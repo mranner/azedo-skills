@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.57
+### 1.76.58
 
-- wiki: Lint meldet denselben Slug in zwei Unterordnern oder Entity-Verzeichnissen als Fehler, `[[slug]]` wäre sonst mehrdeutig und eine der Dateien bliebe ungeprüft
+- envato: `search` kodiert die Parameter per `urlencode` - Suchbegriffe mit Leerzeichen brachen mit `InvalidURL` ab

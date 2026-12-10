@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.58
+
+- envato: `search` kodiert die Parameter per `urlencode` - Suchbegriffe mit Leerzeichen brachen mit `InvalidURL` ab
+
 ### 1.76.57
 
 - wiki: Lint meldet denselben Slug in zwei Unterordnern oder Entity-Verzeichnissen als Fehler, `[[slug]]` wäre sonst mehrdeutig und eine der Dateien bliebe ungeprüft
