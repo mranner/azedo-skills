@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.57
+
+- wiki: Lint meldet denselben Slug in zwei Unterordnern oder Entity-Verzeichnissen als Fehler, `[[slug]]` wäre sonst mehrdeutig und eine der Dateien bliebe ungeprüft
+
 ### 1.76.56
 
 - wiki: `entity_dirs` in `wiki-schema.json` nennt weitere Entity-Verzeichnisse neben `wiki/` (z.B. `text` für Textbausteine) - deren Dateien sind Linkziele, auch für `[[<wiki>:<slug>]]` aus Nachbar-Wikis, und durchlaufen Pflichtfeld-, Index- und Waisenprüfung wie Artikel; ein fehlendes Verzeichnis ist ein Fehler

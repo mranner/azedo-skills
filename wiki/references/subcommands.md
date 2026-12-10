@@ -246,6 +246,8 @@ Prüft:
   enthält; `python3 "$SKILL_DIR/scripts/rotate-log.py" <WIKI_ROOT>` verschiebt sie nach
   `log/YYYY-MM.md`. Der erste Lauf des Scripts legt `log/` an und schaltet die Rotation ein
 - **Naming violations**: Dateinamen die nicht der Konvention entsprechen
+- **Doppelte Slugs**: derselbe Dateiname in zwei Unterordnern oder Entity-Verzeichnissen -
+  Fehler, weil `[[slug]]` dann mehrdeutig ist; geprüft wird nur die zuerst gefundene Datei
 - **Low connectivity**: Artikel mit weniger als 3 verschiedenen Linkzielen
   (Frontmatter und Text zusammen, Wiederholungen zählen einmal); das Minimum
   ist je Typ über `min_links` in der `wiki-schema.json` einstellbar:

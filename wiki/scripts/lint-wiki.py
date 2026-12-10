@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 # stdlib only, no pip dependencies
-# version 1.76.56
+# version 1.76.57
 
 """
 lint-wiki.py — Strukturprüfung für LLM Wikis (Infra + Projekt-Doku).
@@ -770,6 +770,9 @@ def lint_wiki(wiki_root, check_remotes=False, check_shrink_flag=False):
         for md_file in base.rglob("*.md"):
             rel_path = md_file.relative_to(wiki_dir if base == wiki_dir else wiki_root)
             slug = md_file.stem
+            if slug in articles:
+                errors.append(f"Slug doppelt: {articles[slug]['rel_path']} und {rel_path} — [[{slug}]] ist mehrdeutig")
+                continue
             all_slugs.add(slug)
             fm, body = parse_frontmatter(md_file)
             articles[slug] = {

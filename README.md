@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.56
+### 1.76.57
 
-- wiki: `entity_dirs` in `wiki-schema.json` nennt weitere Entity-Verzeichnisse neben `wiki/` (z.B. `text` für Textbausteine) - deren Dateien sind Linkziele, auch für `[[<wiki>:<slug>]]` aus Nachbar-Wikis, und durchlaufen Pflichtfeld-, Index- und Waisenprüfung wie Artikel; ein fehlendes Verzeichnis ist ein Fehler
+- wiki: Lint meldet denselben Slug in zwei Unterordnern oder Entity-Verzeichnissen als Fehler, `[[slug]]` wäre sonst mehrdeutig und eine der Dateien bliebe ungeprüft

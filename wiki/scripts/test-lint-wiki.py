@@ -139,6 +139,9 @@ def build(root, home):
           "---\ntype: textbaustein\nabschnitt: 3.2\n---\n\nText.\n")
     write(mathe / "text/baustein-ohne.md",
           "---\ntype: textbaustein\n---\n\nText.\n")
+    # Gleicher Slug wie in wiki/ - mehrdeutig, Fehler
+    write(mathe / "text/grenzwert.md",
+          "---\ntype: textbaustein\nabschnitt: 1\n---\n\nText.\n")
     write(mathe / "index.md", "# Index\n\n- [[schriftliches-dividieren]]\n- [[grenzwert]]\n"
           "- [[baustein-ok]]\n- [[baustein-ohne]]\n")
     # Zweite Index-Datei: zählt als Index, ihre Beschreibungen gegen index_desc_max
@@ -215,6 +218,8 @@ CASES = [
     ("baustein-ok.md: Verwaiste Seite", False),
     ("baustein-ok.md: Nicht in", False),
     ("Entity-Verzeichnis fehlt", False),
+    ("Slug doppelt: ", True),
+    ("[[grenzwert]] ist mehrdeutig", True),
 ]
 
 # Zweiter Lauf, Wiki ohne values/supersede: keine der neuen Meldungen
