@@ -7,7 +7,8 @@ test-lint-wiki.py — Testfälle für die Präfix-Auflösung, die
 Frontmatter-Verweise (references), die Abschnittsverweise, die verwaisten
 Seiten, Aussagen zum Patch-Stand, die erlaubten Feldwerte (values), die
 Ablösung (supersede), die Pflichtabschnitte (sections), weitere
-Entity-Verzeichnisse (entity_dirs), den Schrumpf-Guard (umgehängte Links) und die Sortierung
+Entity-Verzeichnisse (entity_dirs), Typen ohne Linkprüfung (no_link_check),
+den Schrumpf-Guard (umgehängte Links) und die Sortierung
 von log.md in lint-wiki.py.
 
 Baut ein Wegwerf-Projekt mit zwei Geschwister-Wikis, einem Verzeichnis ohne
@@ -34,6 +35,7 @@ SCHEMA = {
     "required_common": ["type"],
     "types": {"artikel": [], "entscheidung": [], "textbaustein": ["abschnitt"]},
     "entity_dirs": ["wiki", "text"],
+    "no_link_check": ["textbaustein"],
     "references": {
         "tests": {"pattern": "def {name}\\b", "path": "tests"},
         "config": {"pattern": "\"{name}\"\\s*:", "path": "config/settings.json"},
@@ -139,11 +141,14 @@ def build(root, home):
           "---\ntype: textbaustein\nabschnitt: 3.2\n---\n\nText.\n")
     write(mathe / "text/baustein-ohne.md",
           "---\ntype: textbaustein\n---\n\nText.\n")
+    # no_link_check: ohne Links und unverlinkt still, tote Links bleiben ein Fehler
+    write(mathe / "text/baustein-tot.md",
+          "---\ntype: textbaustein\nabschnitt: 3.3\n---\n\nSiehe [[baustein-gibt-es-nicht]].\n")
     # Gleicher Slug wie in wiki/ - mehrdeutig, Fehler
     write(mathe / "text/grenzwert.md",
           "---\ntype: textbaustein\nabschnitt: 1\n---\n\nText.\n")
     write(mathe / "index.md", "# Index\n\n- [[schriftliches-dividieren]]\n- [[grenzwert]]\n"
-          "- [[baustein-ok]]\n- [[baustein-ohne]]\n")
+          "- [[baustein-ok]]\n- [[baustein-ohne]]\n- [[baustein-tot]]\n")
     # Zweite Index-Datei: zählt als Index, ihre Beschreibungen gegen index_desc_max
     write(mathe / "index-ablaeufe.md",
           "# Abläufe\n\n- [[wiederholt]] - kurz\n- [[patch-offen]] - " + "x" * 41 + "\n")
@@ -214,7 +219,9 @@ CASES = [
     ("Toter Wikilink [[baustein-ok]]", False),
     ("text/baustein-ohne.md: Pflichtfeld 'abschnitt' fehlt (Typ: textbaustein)", True),
     ("baustein-ok.md: Pflichtfeld", False),
-    ("text/baustein-ohne.md: Verwaiste Seite", True),
+    ("text/baustein-ohne.md: Verwaiste Seite", False),
+    ("text/baustein-ohne.md: Nur 0 verlinkte Ziele", False),
+    ("text/baustein-tot.md: Toter Wikilink [[baustein-gibt-es-nicht]] — Ziel existiert nicht", True),
     ("baustein-ok.md: Verwaiste Seite", False),
     ("baustein-ok.md: Nicht in", False),
     ("Entity-Verzeichnis fehlt", False),

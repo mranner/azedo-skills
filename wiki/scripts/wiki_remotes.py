@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 # stdlib only, no pip dependencies
-# version 1.76.58
+# version 1.76.59
 
 """
 wiki_remotes.py — Remote-Wiki-Konfiguration lesen und schreiben.

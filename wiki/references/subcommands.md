@@ -210,6 +210,16 @@ Artikel geprüft. Fehlt ein genanntes Verzeichnis, ist das ein Fehler:
 "entity_dirs": ["wiki", "text"]
 ```
 
+Textbausteine, die 1:1 in Dokumente gerendert werden, können keine Wikilinks
+tragen und werden aus Templates eingebunden statt aus Artikeln. Für die Typen
+unter `no_link_check` (Default `[]`) entfallen deshalb die Mindestanzahl
+Wikilinks und die Waisenprüfung. Pflichtfelder, tote Links und doppelte Slugs
+werden weiter geprüft, und die Dateien bleiben Linkziele:
+
+```json
+"no_link_check": ["textbaustein"]
+```
+
 Präfix-Pointer `[[<präfix>:<slug>]]` (siehe
 „Hints", Referenz laut SKILL.md) löst der Linter
 erst gegen die Nachbar-Wikis unter `wiki/` auf - dort wird das Ziel direkt geprüft,

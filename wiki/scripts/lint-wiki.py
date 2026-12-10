@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 # stdlib only, no pip dependencies
-# version 1.76.58
+# version 1.76.59
 
 """
 lint-wiki.py — Strukturprüfung für LLM Wikis (Infra + Projekt-Doku).
@@ -15,6 +15,8 @@ Prüft:
   je Eintrag ("index_desc_max" in wiki-schema.json)
 - Namenskonventionen (nur Kleinbuchstaben, Ziffern, Bindestriche)
 - Verwaiste Seiten (kein anderer Artikel verlinkt hierher; index.md und log.md zählen nicht)
+- Mindestanzahl Wikilinks und verwaiste Seiten entfallen für die Typen unter
+  "no_link_check" in wiki-schema.json (z.B. Textbausteine)
 - Datumsangaben in Überschriften (Logbuch-Muster, siehe Schreibregeln)
 - Sortierung der Tagesabschnitte (## YYYY-MM-DD) in log.md in der Richtung,
   die der Kopf nennt ("älteste zuerst"/"aufsteigend", sonst neueste zuerst)
@@ -109,6 +111,18 @@ def load_entity_dirs(wiki_root):
     if schema_file.exists():
         return json.loads(schema_file.read_text(encoding="utf-8")).get("entity_dirs", ["wiki"])
     return ["wiki"]
+
+
+def load_no_link_check(wiki_root):
+    """Typen ohne Mindestanzahl Wikilinks und ohne Waisenprüfung.
+
+    "no_link_check" in wiki-schema.json, Default []. Gedacht für Textbausteine,
+    die 1:1 in Dokumente gerendert und aus Templates eingebunden werden.
+    """
+    schema_file = Path(wiki_root) / "wiki-schema.json"
+    if schema_file.exists():
+        return set(json.loads(schema_file.read_text(encoding="utf-8")).get("no_link_check", []))
+    return set()
 
 
 def check_values(fm, values):
@@ -735,6 +749,7 @@ def lint_wiki(wiki_root, check_remotes=False, check_shrink_flag=False):
     # Entity-Modell pro Wiki laden (Config oder Infra-Default)
     (required_fields, valid_types, references, values, supersede, min_links,
      index_desc_max, sections) = load_schema(wiki_root)
+    no_link_check = load_no_link_check(wiki_root)
     index_files = [index_file] + sorted(wiki_root.glob("index-*.md"))
 
     # Bekannte Ziele für [[<präfix>:<slug>]]-Pointer: erst die lokalen
@@ -847,7 +862,7 @@ def lint_wiki(wiki_root, check_remotes=False, check_shrink_flag=False):
 
         # Eindeutige Ziele: ein Link in betrifft und im Text zählt einmal
         minimum = min_links.get(entity_type, MIN_WIKILINKS)
-        if len(set(links)) < minimum:
+        if entity_type not in no_link_check and len(set(links)) < minimum:
             warnings.append(f"{prefix}: Nur {len(set(links))} verlinkte Ziele (Minimum: {minimum})")
 
         # Datum in Überschriften — Logbuch statt Artikel
@@ -948,6 +963,8 @@ def lint_wiki(wiki_root, check_remotes=False, check_shrink_flag=False):
     # Verwaiste Seiten: zählt nur Links aus anderen Artikeln, index.md und log.md
     # werden in der Meldung genannt, damit sie nicht wie ein Fehlalarm aussieht.
     for slug in all_slugs:
+        if (articles[slug]["frontmatter"] or {}).get("type") in no_link_check:
+            continue
         if slug not in incoming_links or len(incoming_links[slug]) == 0:
             only = f" (nur aus {', '.join(extra_incoming[slug])})" if extra_incoming[slug] else ""
             warnings.append(f"{articles[slug]['rel_path']}: Verwaiste Seite — kein anderer Artikel verlinkt hierher{only}")
