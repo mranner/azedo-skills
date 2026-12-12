@@ -112,6 +112,8 @@ entfällt der Overlap-Guard; das Viertelstunden-Raster gilt weiterhin.
 
 **Duration-Formate:** Dezimalstunden (`0.5`, `1.5`), Minuten (`30m`, `90m`), gemischt (`1h30m`, `2h`).
 
+**Ausgabe:** eine kompakte Bestätigung mit `id`, `label`, `begin`, `end`, `duration` (Text wie `"0.5h"`) und `description` - ohne `project` und `activity`, anders als die Einträge von `list-timesheets`. Bei Buchungen in einer Schleife nur diese Felder auswerten; ein Parser für `list-timesheets` bricht nach der ersten, bereits angelegten Buchung ab, und ein erneuter Lauf bucht sie doppelt.
+
 ## Subcommands
 
 Das Script deckt Timesheets, Stammdaten und den Stunden-Import ab. Die vollständige

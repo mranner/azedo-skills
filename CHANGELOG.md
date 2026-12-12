@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.60
+
+- kimai: Ausgabe von `log` dokumentiert (Felder ohne `project`/`activity`), Falle beim Auswerten in Buchungsschleifen
+
 ### 1.76.59
 
 - wiki: `no_link_check` in `wiki-schema.json` nennt Typen ohne Mindestanzahl Wikilinks und ohne Waisenprüfung (z.B. `textbaustein` - 1:1 gerendert, aus Templates eingebunden); Pflichtfelder, tote Links und doppelte Slugs bleiben, die Dateien bleiben Linkziele
