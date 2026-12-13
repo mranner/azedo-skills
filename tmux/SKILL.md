@@ -25,10 +25,19 @@ getrennt vom tmux des Users.
 ## Ablauf
 
 1. **Starten:** `tmx start <name> <befehl…>` - ein Name pro Host oder Zweck
-   (`web1`, `loop`). Auf einem Server läuft tmux trotzdem lokal, im Fenster die
+   (`web1`, `loop`). Auf einem Server läuft tmux lokal, im Fenster die
    Verbindung: `tmx start web1 sudo ssh -t -C root@<host>`; Jails darin per
    `iocage console` bzw. `jexec`. Die Zeile `Zusehen: …` aus der Ausgabe gibt
    der User weiter, sofort nach dem Start.
+
+   **Absichern auf dem Zielhost:** Ein Lauf, der einen Verbindungsabbruch nicht
+   überleben darf (`freebsd-update`, `pkg upgrade`, DB-Upgrade), startet im
+   Fenster zuerst in einem tmux **auf dem Server**: `tmx send web1 'tmux new -A
+   -s upgrade'`, dann der Befehl. Die lokale Session schützt nur die Strecke bis
+   zum lokalen Rechner; reißt die SSH-Verbindung zum Server, stirbt der Lauf
+   per SIGHUP mittendrin. Dem User beide Wege nennen: lokal `Zusehen: …`, auf
+   dem Server `tmux attach -t upgrade`. Dasselbe gilt für einen solchen Lauf
+   ohne `tmx`: `ssh root@<host> "tmux new -d -s upgrade '<befehl> > <log> 2>&1'"`.
 2. **Vor jeder Eingabe:** `tmx show <name>` lesen und prüfen, dass der erwartete
    Prompt bzw. der richtige Dialog-Fokus da ist. Die Eingabe im Chat nennen,
    bevor sie gesendet wird - die Freigabe-Regeln sehen nur `tmx`, nicht den

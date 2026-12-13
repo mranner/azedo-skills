@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.61
+
+- tmux: Läufe, die einen Verbindungsabbruch nicht überleben dürfen (freebsd-update, pkg upgrade, DB-Upgrade), laufen in einem tmux auf dem Zielhost; die lokale Session schützt nur die Strecke bis zum lokalen Rechner
+
 ### 1.76.60
 
 - kimai: Ausgabe von `log` dokumentiert (Felder ohne `project`/`activity`), Falle beim Auswerten in Buchungsschleifen

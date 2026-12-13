@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.60
+### 1.76.61
 
-- kimai: Ausgabe von `log` dokumentiert (Felder ohne `project`/`activity`), Falle beim Auswerten in Buchungsschleifen
+- tmux: Läufe, die einen Verbindungsabbruch nicht überleben dürfen (freebsd-update, pkg upgrade, DB-Upgrade), laufen in einem tmux auf dem Zielhost; die lokale Session schützt nur die Strecke bis zum lokalen Rechner
