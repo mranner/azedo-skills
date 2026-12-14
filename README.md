@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.61
+### 1.76.62
 
-- tmux: Läufe, die einen Verbindungsabbruch nicht überleben dürfen (freebsd-update, pkg upgrade, DB-Upgrade), laufen in einem tmux auf dem Zielhost; die lokale Session schützt nur die Strecke bis zum lokalen Rechner
+- mainwp: `run-updates-v1` ist `destructive: true` - das Script blockt ohne `--confirm`; die API-Vorschau (Update-Plan, `backup_gate`) ist wie bei `delete-site-v1` nicht erreichbar

@@ -129,8 +129,7 @@ python3 "$SKILL_DIR/mainwp" run mainwp/sync-sites-v1 --param 'site_ids=[]' \
 
 4. Ausfuehren:
    - Readonly: `run <ability-name> [--param ...]`
-   - Schreibend: IMMER zuerst `--dry-run`, dann `--confirm` -- auch dann, wenn
-     das Script den Aufruf ohne `--confirm` durchliesse (siehe Sicherheitshinweise)
+   - Schreibend: IMMER zuerst `--dry-run`, dann `--confirm`
 
 5. Ergebnis dem User in lesbarer Form praesentieren (JSON parsen, relevante
    Felder extrahieren).
@@ -241,11 +240,12 @@ und ein weggelassener Parameter ist ein leeres Array. `run mainwp/run-updates-v1
 ohne `--param` spielt also saemtliche verfuegbaren Updates auf **allen** Sites
 ein. Die Ziele deshalb immer explizit setzen.
 
-**Der Wrapper haelt hier nichts auf.** `run-updates-v1` traegt
-`destructive: false` und enthaelt keines der Verben, an denen die Heuristik des
-Scripts greift (`delete`, `remove`, `disconnect`, `deactivate`, `suspend`) -- der
-Aufruf laeuft ohne `--confirm` durch. Der Schutz muss hier also vom Aufrufer
-kommen: erst `--dry-run`, dann ausfuehren.
+**Ohne `--confirm` blockt das Script.** `run-updates-v1` traegt
+`destructive: true` (geprueft 2026-12-14). Die API-eigene Vorschau mit Update-Plan
+und `backup_gate` ist dagegen nicht erreichbar - dieselbe Sperre wie bei
+`delete-site-v1` (Tabelle unter „Site aus dem Dashboard entfernen"). `--dry-run`
+am Wrapper zeigt nur den Request; die Vorabkontrolle sind deshalb explizite Ziele
+und `specific_items`.
 
 Ausgabe: `updated[]`, `errors[]` (je mit `code` und `message`) und `summary`
 (`total_updated`, `total_errors`, `sites_updated`). Ab mehr als 200 Sites
@@ -455,8 +455,8 @@ den Defaults. `--param` gehoert an den Wrapper.
 - Nie mehrere destruktive Operationen blind hintereinander ausfuehren.
 - Das Script verweigert eine Ability ohne `--confirm` nur dann, wenn sie
   `destructive: true` traegt oder ihr Name `delete`, `remove`, `disconnect`,
-  `deactivate` oder `suspend` enthaelt. **Updates fallen unter keines von
-  beidem** und laufen ungebremst durch -- siehe „Updates einspielen".
+  `deactivate` oder `suspend` enthaelt. Andere schreibende Abilities laufen
+  ungebremst durch.
 - Parameterwerte aus dem Schema nehmen (`info`), nicht aus dem Gedaechtnis.
   Enum-Werte prueft die API immerhin selbst und antwortet mit
   `400 ability_invalid_input` samt Liste der zulaessigen Werte (`status=active`
