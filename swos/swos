@@ -2,7 +2,7 @@
 
 # MikroTik SwOS query helper (read-only Stufe 1 + Schreibbefehle Stufe 2)
 # stdlib only, no pip dependencies
-# version 1.76.64
+# version 1.76.65
 #
 # Ein gemeinsamer Decoder, drei Transporte:
 #   A) direct   – urllib HTTP-Digest direkt auf die Switch-IP (Runner routbar)
@@ -518,7 +518,9 @@ def decode_vlans(target, dia, portnames):
             continue
         if vid is None:
             continue
-        out.append({"vid": vid, "name": name, "members": members})
+        # members: 0-basierter Index; member_ports: 1-basiert wie --members/--port
+        out.append({"vid": vid, "name": name, "members": members,
+                    "member_ports": [i + 1 for i in members]})
     out.sort(key=lambda v: v["vid"])
     return out
 

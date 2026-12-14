@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.64
+### 1.76.65
 
-- swos: Schreibbefehle auch über `ssh-curl` (Jump-Host): Blob per Heredoc an `sh`, `curl --data-binary @-`, HTTP-Status geprüft; `writable` bleibt Pflicht, Produktion nur gezielt freigeben
+- swos: `vlan --json` liefert zusätzlich `member_ports` (1-basiert wie `--members`/`--port`), `members` bleibt 0-basiert

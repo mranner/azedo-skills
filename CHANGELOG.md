@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.65
+
+- swos: `vlan --json` liefert zusätzlich `member_ports` (1-basiert wie `--members`/`--port`), `members` bleibt 0-basiert
+
 ### 1.76.64
 
 - swos: Schreibbefehle auch über `ssh-curl` (Jump-Host): Blob per Heredoc an `sh`, `curl --data-binary @-`, HTTP-Status geprüft; `writable` bleibt Pflicht, Produktion nur gezielt freigeben

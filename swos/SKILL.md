@@ -64,6 +64,8 @@ Jeder View-Befehl nimmt genau ein Ziel:
 - **Offline:** `swos sys --swb /pfad/backup.swb`.
 
 `--json` liefert bei jedem View die strukturierte Form statt der Tabelle.
+Im `vlan`-JSON ist `members` 0-basiert (Index), `member_ports` 1-basiert wie `--members` und
+`--port` - für `vlan-set` immer `member_ports` übernehmen.
 
 ## Subcommands
 
