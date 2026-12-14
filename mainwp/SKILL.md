@@ -100,7 +100,7 @@ python3 "$SKILL_DIR/mainwp" run mainwp/list-sites-v1 --param status=connected
 
 # Schreibende Operation -- erst Vorschau, dann ausfuehren
 python3 "$SKILL_DIR/mainwp" run mainwp/run-updates-v1 \
-  --param 'site_ids_or_domains=[42]' --param 'types=["plugins"]' --dry-run
+  --param 'site_ids_or_domains=[42]' --param 'types=["plugins"]' --param dry_run=true
 python3 "$SKILL_DIR/mainwp" run mainwp/run-updates-v1 \
   --param 'site_ids_or_domains=[42]' --param 'types=["plugins"]' --confirm
 
@@ -129,7 +129,8 @@ python3 "$SKILL_DIR/mainwp" run mainwp/sync-sites-v1 --param 'site_ids=[]' \
 
 4. Ausfuehren:
    - Readonly: `run <ability-name> [--param ...]`
-   - Schreibend: IMMER zuerst `--dry-run`, dann `--confirm`
+   - Schreibend: IMMER zuerst Vorschau, dann `--confirm`. Fuehrt das Schema
+     `dry_run`, ist das `--param dry_run=true` (API-Vorschau), sonst `--dry-run`
 
 5. Ergebnis dem User in lesbarer Form praesentieren (JSON parsen, relevante
    Felder extrahieren).
@@ -221,9 +222,9 @@ Domains), `types` (`core`, `plugins`, `themes`, `translations`) und
 `specific_items` (Slugs).
 
 ```bash
-# Vorschau -- zeigt den Request, ohne etwas zu aendern
+# Vorschau der API -- Update-Plan je Site, nichts wird geaendert
 python3 "$SKILL_DIR/mainwp" run mainwp/run-updates-v1 \
-  --param 'site_ids_or_domains=[42]' --param 'types=["plugins"]' --dry-run
+  --param 'site_ids_or_domains=[42]' --param 'types=["plugins"]' --param dry_run=true
 
 # ein bestimmtes Plugin auf einer Site
 python3 "$SKILL_DIR/mainwp" run mainwp/run-updates-v1 \
@@ -241,11 +242,9 @@ ohne `--param` spielt also saemtliche verfuegbaren Updates auf **allen** Sites
 ein. Die Ziele deshalb immer explizit setzen.
 
 **Ohne `--confirm` blockt das Script.** `run-updates-v1` traegt
-`destructive: true` (geprueft 2026-12-14). Die API-eigene Vorschau mit Update-Plan
-und `backup_gate` ist dagegen nicht erreichbar - dieselbe Sperre wie bei
-`delete-site-v1` (Tabelle unter „Site aus dem Dashboard entfernen"). `--dry-run`
-am Wrapper zeigt nur den Request; die Vorabkontrolle sind deshalb explizite Ziele
-und `specific_items`.
+`destructive: true`. Die Vorschau liefert `would_affect` mit Sites, Items und
+`summary`; `requested_not_found` nennt Slugs ohne verfuegbares Update,
+`backup_gate_blocked_sites` die Sites, die ein fehlendes Backup ueberspringen liesse.
 
 Ausgabe: `updated[]`, `errors[]` (je mit `code` und `message`) und `summary`
 (`total_updated`, `total_errors`, `sites_updated`). Ab mehr als 200 Sites
@@ -404,7 +403,6 @@ heraus -- sonst steht sie dort dauerhaft als nicht erreichbar und faellt in jede
 Auswertung als vermeintliche Luecke auf.
 
 ```bash
-# ID bestaetigen -- das ist hier die Vorabkontrolle, nicht der Dry-Run
 python3 "$SKILL_DIR/mainwp" run mainwp/list-sites-v1 --param search=<name>
 
 python3 "$SKILL_DIR/mainwp" run mainwp/delete-site-v1 \
@@ -414,20 +412,13 @@ python3 "$SKILL_DIR/mainwp" run mainwp/delete-site-v1 \
 Entfernt wird nur der Eintrag im Dashboard; die Site selbst und ihr
 `mainwp-child`-Plugin bleiben unveraendert.
 
-**Die API-eigene Vorschau ist bei dieser Ability nicht erreichbar.** Das Schema
-kennt zwar `dry_run`, aber beide Wege dorthin sind versperrt:
-
-| Aufruf | Ergebnis |
-|---|---|
-| `--param dry_run=true` (ohne `--confirm`) | Das Script blockt vorher: `'mainwp/delete-site-v1' is a destructive operation.` |
-| `--param dry_run=true --confirm` | `400 mainwp_invalid_input: Cannot specify both dry_run and confirm.` |
-| `--param dry_run=true --dry-run` | zeigt nur den **Request**, ruft die API nicht auf |
-
-`--dry-run` am Wrapper und `dry_run` im Schema sind zwei verschiedene Dinge, und
-die allgemeine Regel „vor destruktiven Operationen zuerst `--dry-run`" laeuft
-hier ins Leere. Ersatz ist die Kontrolle vorab: ID per `list-sites-v1` bestaetigen,
-dann loeschen. Dieselbe Sperre gilt fuer jede Ability, die `dry_run` im Schema
-fuehrt und zugleich als destruktiv markiert ist.
+**API-Vorschau (`--param dry_run=true`) und `--dry-run` am Wrapper sind zwei
+verschiedene Dinge.** `--dry-run` zeigt nur den Request und ruft die API nicht auf.
+`dry_run=true` geht an die API; das Script laesst den Aufruf dann ohne `--confirm`
+durch und setzt kein `confirm`, denn beides zusammen lehnt die API ab
+(`400 mainwp_invalid_input: Cannot specify both dry_run and confirm.`).
+Geprueft mit `run-updates-v1`; bei `delete-site-v1` ist die Vorschau ungetestet,
+dort bleibt die ID-Kontrolle per `list-sites-v1` die Vorabkontrolle.
 
 ## API-Architektur
 
@@ -447,10 +438,9 @@ den Defaults. `--param` gehoert an den Wrapper.
 
 ## Sicherheitshinweise
 
-- Vor destruktiven Operationen IMMER zuerst `--dry-run` verwenden. Ausnahme:
-  Abilities, die `dry_run` im Schema fuehren **und** destruktiv sind -- dort ist
-  keine Vorschau erreichbar, siehe „Site aus dem Dashboard entfernen".
-- Updates: Zuerst `info` pruefen, dann `--dry-run`, dann `--confirm`.
+- Vor destruktiven Operationen IMMER zuerst die Vorschau: `--param dry_run=true`,
+  wenn das Schema `dry_run` fuehrt, sonst `--dry-run`.
+- Updates: Zuerst `info` pruefen, dann `--param dry_run=true`, dann `--confirm`.
 - Batch-Updates: Ergebnis abwarten, Job-Status pruefen.
 - Nie mehrere destruktive Operationen blind hintereinander ausfuehren.
 - Das Script verweigert eine Ability ohne `--confirm` nur dann, wenn sie

@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.62
+### 1.76.63
 
-- mainwp: `run-updates-v1` ist `destructive: true` - das Script blockt ohne `--confirm`; die API-Vorschau (Update-Plan, `backup_gate`) ist wie bei `delete-site-v1` nicht erreichbar
+- mainwp: `--param dry_run=true` erreicht die API-Vorschau (Update-Plan, `backup_gate`) - das Script setzt dann kein `confirm` und blockt nicht

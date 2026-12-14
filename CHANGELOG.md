@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.63
+
+- mainwp: `--param dry_run=true` erreicht die API-Vorschau (Update-Plan, `backup_gate`) - das Script setzt dann kein `confirm` und blockt nicht
+
 ### 1.76.62
 
 - mainwp: `run-updates-v1` ist `destructive: true` - das Script blockt ohne `--confirm`; die API-Vorschau (Update-Plan, `backup_gate`) ist wie bei `delete-site-v1` nicht erreichbar

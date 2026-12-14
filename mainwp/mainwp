@@ -2,7 +2,7 @@
 
 # MainWP Abilities API helper
 # stdlib only, no pip dependencies
-# version 1.76.62
+# version 1.76.63
 
 import argparse
 import base64
@@ -388,8 +388,11 @@ def cmd_run(args):
 
     params = _parse_params(args.param, schema)
 
+    # API-side preview: dry_run and confirm are mutually exclusive
+    api_dry_run = params.get("dry_run") is True
+
     # safety check for destructive operations
-    if is_destructive and not args.confirm and not args.dry_run:
+    if is_destructive and not args.confirm and not args.dry_run and not api_dry_run:
         print(f"Error: '{args.ability_name}' is a destructive operation.", file=sys.stderr)
         print("Add --confirm to execute or --dry-run to preview.", file=sys.stderr)
         sys.exit(1)
@@ -411,7 +414,7 @@ def cmd_run(args):
         return
 
     # add confirm flag for destructive operations
-    if is_destructive:
+    if is_destructive and not api_dry_run:
         params["confirm"] = True
 
     # auto-batching: detect site_ids / site_ids_or_domains arrays
