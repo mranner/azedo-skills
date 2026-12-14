@@ -2,7 +2,7 @@
 
 # MikroTik SwOS query helper (read-only Stufe 1 + Schreibbefehle Stufe 2)
 # stdlib only, no pip dependencies
-# version 1.76.63
+# version 1.76.64
 #
 # Ein gemeinsamer Decoder, drei Transporte:
 #   A) direct   – urllib HTTP-Digest direkt auf die Switch-IP (Runner routbar)
@@ -376,14 +376,17 @@ class Target:
         raise SystemExit(f"unknown mode: {self.mode}")
 
     def post_blob(self, endpoint, body):
-        """POST eines Config-Blobs (Stufe 2, schreibend). Bisher nur direct-Modus.
+        """POST eines Config-Blobs (Stufe 2, schreibend), direct oder ssh-curl.
         `body` ist ein fertiger SwOS-Blob-String (Content-Type text/plain, roh —
         so, wie die SwOS-Web-UI ihn sendet). Invalidiert den Cache des Endpoints."""
         if self.mode == "swb":
             raise SystemExit(f"[{self.name}] write: --swb ist offline, kein Schreibziel")
+        if self.mode == "ssh-curl":
+            out = self._post_sshcurl(endpoint, body)
+            self._cache.pop(endpoint, None)
+            return out
         if self.mode != "direct":
-            raise SystemExit(f"[{self.name}] write: Schreibzugriff bisher nur im "
-                             "direct-Modus implementiert (nicht ssh-curl)")
+            raise SystemExit(f"unknown mode: {self.mode}")
         url = f"http://{self.ip}/{endpoint}"
         mgr = urllib.request.HTTPPasswordMgrWithDefaultRealm()
         mgr.add_password(None, f"http://{self.ip}/", self.user, self.password)
@@ -400,6 +403,29 @@ class Target:
         except (urllib.error.URLError, OSError) as exc:
             raise SystemExit(f"[{self.name}] POST {endpoint}: {exc}")
         self._cache.pop(endpoint, None)
+        return out
+
+    def _post_sshcurl(self, endpoint, body):
+        # Body per Heredoc mit gequotetem Delimiter (Blob enthaelt '...'-Strings);
+        # $(...) streift den Zeilenumbruch des Heredocs ab, printf sendet ohne.
+        pw = self.password.replace("'", "'\\''")
+        url = f"http://{self.ip}/{endpoint}"
+        script = (f"b=$(cat <<'SWOSBODY'\n{body}\nSWOSBODY\n)\n"
+                  f"printf '%s' \"$b\" | curl -s -m {self.timeout} --digest "
+                  f"-u 'admin:{pw}' -H 'Content-Type: text/plain' "
+                  f"--data-binary @- -w '\\n%{{http_code}}' '{url}'\n")
+        cmd = ["sudo", "ssh", "-C", f"root@{self.jump}", "sh"]
+        try:
+            proc = subprocess.run(cmd, input=script, capture_output=True,
+                                  text=True, timeout=self.timeout + 15)
+        except subprocess.TimeoutExpired:
+            raise SystemExit(f"[{self.name}] POST {endpoint}: timeout")
+        if proc.returncode != 0:
+            raise SystemExit(f"[{self.name}] POST {endpoint}: "
+                             f"{proc.stderr.strip() or 'exit ' + str(proc.returncode)}")
+        out, _, code = proc.stdout.rpartition("\n")
+        if not code.startswith("2"):
+            raise SystemExit(f"[{self.name}] POST {endpoint}: HTTP {code}")
         return out
 
 

@@ -148,12 +148,14 @@ schreibbaren Feld-Subset übernehmen → **nur das Zielfeld** ersetzen → `POST
 (1..8 Kupfer, 9=SFP+1, 10=SFP+2).
 
 **Guard-Rails:**
-- **`"writable": true`** im Inventory Pflicht (nur die 3 Büro-Sandkasten-Switches). Ohne Flag,
-  bei `--swb`/`--ip` oder unbekanntem Switch → Abbruch. Produktion (Seiersberg) bleibt read-only.
+- **`"writable": true`** im Inventory Pflicht (dauerhaft nur die Büro-Sandkasten-Switches). Ohne
+  Flag, bei `--swb`/`--ip` oder unbekanntem Switch → Abbruch. Ein Produktions-Switch bekommt das
+  Flag nur gezielt für einen geplanten Eingriff und verliert es danach wieder.
 - **Verifizierte Schreib-Dialekte:** `css610_new` (poe.b/link.b/fwd.b/vlan.b), `css326`
   (link.b/fwd.b/vlan.b; kein PoE) und `swos_lite`/CSS106 (link.b/fwd.b/vlan.b; PoE-Out in link.b nur
-  beim PoE-Modell; `vlan-set` via Egress-Enum). Andere Dialekte → sauberer Abbruch. Nur
-  `direct`-Transport. Der geforderte Endpoint muss für den erkannten Dialekt freigegeben sein
+  beim PoE-Modell; `vlan-set` via Egress-Enum). Andere Dialekte → sauberer Abbruch. Transport
+  `direct` oder `ssh-curl`: über den Jump geht der Blob per Heredoc an `sh` und von dort per
+  `curl --data-binary @-` an den Switch, byte-genau auch bei `$`, Backticks und Quotes im Blob. Der geforderte Endpoint muss für den erkannten Dialekt freigegeben sein
   (`WRITE_FIELDS`), sonst Abbruch mit klarer Meldung. `poe-out`/`poe-voltage` lösen ihren Endpoint
   dialektabhängig auf (css610 → `poe.b`, CSS106 → `link.b`; `poe-voltage` nur css610).
 - **`--dry-run` ist Default:** zeigt aktuelles/geplantes Feld und den exakten POST-Body, sendet

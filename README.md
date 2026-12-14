@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.63
+### 1.76.64
 
-- mainwp: `--param dry_run=true` erreicht die API-Vorschau (Update-Plan, `backup_gate`) - das Script setzt dann kein `confirm` und blockt nicht
+- swos: Schreibbefehle auch über `ssh-curl` (Jump-Host): Blob per Heredoc an `sh`, `curl --data-binary @-`, HTTP-Status geprüft; `writable` bleibt Pflicht, Produktion nur gezielt freigeben

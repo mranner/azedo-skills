@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.64
+
+- swos: Schreibbefehle auch über `ssh-curl` (Jump-Host): Blob per Heredoc an `sh`, `curl --data-binary @-`, HTTP-Status geprüft; `writable` bleibt Pflicht, Produktion nur gezielt freigeben
+
 ### 1.76.63
 
 - mainwp: `--param dry_run=true` erreicht die API-Vorschau (Update-Plan, `backup_gate`) - das Script setzt dann kein `confirm` und blockt nicht
