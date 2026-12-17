@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.66
+### 1.76.67
 
-- mail-as-me: versand.md - mehrere Mails je ein eigenes mktemp -d, weil --send nach Exit 0 das ganze Verzeichnis löscht
+- mail-as-me: Faktencheck (Schritt 4) prüft auch unbekannte Begriffe und Kürzel aus dem Auftrag und fragt sie vor dem Entwurf nach (Diktatfehler wie "BHB" statt "PHP")

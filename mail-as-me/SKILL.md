@@ -86,6 +86,11 @@ Eingabe: Empfänger und Thema, oder eine Mail, auf die geantwortet wird. Ablauf:
    sie liest sich sauber und fällt erst beim Empfänger auf. Typischer Fall: eine
    Datenübernahme wird zugesagt, ohne dass geprüft ist, ob im Quellsystem
    überhaupt Werte stehen (sie standen nicht, das Feld war durchgehend leer).
+   Ebenso geprüft werden Begriffe und Kürzel aus dem Auftrag, die sich weder aus
+   dem Kontext noch aus dem Wiki erschließen: sie gehen vor dem Entwurf als
+   Rückfrage an den Nutzer. Aufträge sind oft diktiert, und ein falsch erkanntes
+   Wort wirkt im Auftrag plausibel - "BHB-Lücke" statt "PHP-Lücke" stand so
+   wörtlich in der versendeten Mail.
 5. **Entwurf bauen:** Anrede, Sign-off, Du/Sie und Dialekt gemäß Profil,
    Stilmarker anwenden (Grundregel oben).
 6. **Audit mit humanizer-de.** Den Skill `humanizer-de` aufrufen (Skill-Tool bzw.

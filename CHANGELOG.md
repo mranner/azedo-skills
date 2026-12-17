@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.67
+
+- mail-as-me: Faktencheck (Schritt 4) prüft auch unbekannte Begriffe und Kürzel aus dem Auftrag und fragt sie vor dem Entwurf nach (Diktatfehler wie "BHB" statt "PHP")
+
 ### 1.76.66
 
 - mail-as-me: versand.md - mehrere Mails je ein eigenes mktemp -d, weil --send nach Exit 0 das ganze Verzeichnis löscht
