@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.69
+
+- md2pdf - WeasyPrint als zweite PDF-Engine (`--engine auto|chrome|weasyprint`, Env `MD2PDF_ENGINE`, Auto: Chrome, sonst WeasyPrint) und python-markdown als Fallback ohne pandoc; Vorabprüfung auf fehlende Schriften (WeasyPrint-Segfault); Ausgabe nennt die Engine
+
 ### 1.76.68
 
 - wp-nf - neue Referenz `submit-simulieren.md`: Absenden ohne Actions nachstellen (Pflicht und Sichtbarkeit nach Conditional Logic), Bedingungen per Model-API umbauen; description um "Formular lässt sich nicht absenden"

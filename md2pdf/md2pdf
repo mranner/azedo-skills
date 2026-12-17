@@ -1,15 +1,16 @@
 #!/usr/bin/env bash
 
 # md2pdf -- Markdown -> "schoenes" PDF (Typora-naher Look)
-# Pipeline: pandoc -> self-contained HTML (CSS + SVG inline) -> headless Chrome --print-to-pdf
-# Mermaid-Codebloecke (```mermaid) werden via mmdc zu SVG gerendert und eingebettet (optional).
-# version 1.76.68
+# Pipeline: pandoc (sonst python-markdown) -> HTML (CSS + SVG inline)
+#           -> headless Chrome --print-to-pdf (sonst WeasyPrint)
+# Mermaid-Codebloecke (```mermaid) werden via mmdc zu SVG gerendert und eingebettet (optional, nur mit pandoc).
+# version 1.76.69
 #
-# Usage:  md2pdf <input.md> [output.pdf] [--css <file>] [--no-mermaid] [--compact-tables]
+# Usage:  md2pdf <input.md> [output.pdf] [--css <file>] [--no-mermaid] [--compact-tables] [--engine auto|chrome|weasyprint]
 #         (ohne output.pdf -> gleicher Name/Ordner mit .pdf; ueberschreibt eine vorhandene .pdf)
 #
 # Cross-Platform: macOS, Linux, FreeBSD. Chrome/Chromium wird je OS gesucht,
-# Override per Env MD2PDF_CHROME. Mermaid ist optional (mmdc), degradiert sauber.
+# Override per Env MD2PDF_CHROME, Engine per Env MD2PDF_ENGINE. Mermaid ist optional (mmdc), degradiert sauber.
 
 set -euo pipefail
 
@@ -19,17 +20,21 @@ OUT=""
 CSS_OVERRIDE=""
 USE_MERMAID=1
 COMPACT_TABLES=0
+ENGINE="${MD2PDF_ENGINE:-auto}"
+USAGE="Usage: md2pdf <input.md> [output.pdf] [--css <file>] [--no-mermaid] [--compact-tables] [--engine auto|chrome|weasyprint]"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
     --css)
       CSS_OVERRIDE="${2:-}"; shift 2 ;;
+    --engine)
+      ENGINE="${2:-}"; shift 2 ;;
     --no-mermaid)
       USE_MERMAID=0; shift ;;
     --compact-tables)
       COMPACT_TABLES=1; shift ;;
     -h|--help)
-      echo "Usage: md2pdf <input.md> [output.pdf] [--css <file>] [--no-mermaid] [--compact-tables]"; exit 0 ;;
+      echo "$USAGE"; exit 0 ;;
     -*)
       echo "Unbekannte Option: $1" >&2; exit 1 ;;
     *)
@@ -42,27 +47,34 @@ while [[ $# -gt 0 ]]; do
 done
 
 if [[ -z "$IN" || ! -f "$IN" ]]; then
-  echo "Usage: md2pdf <input.md> [output.pdf] [--css <file>] [--no-mermaid] [--compact-tables]" >&2
+  echo "$USAGE" >&2
   exit 1
 fi
+case "$ENGINE" in
+  auto|chrome|weasyprint) ;;
+  *) echo "Fehler: --engine '$ENGINE' unbekannt (auto, chrome, weasyprint)." >&2; exit 1 ;;
+esac
 OUT="${OUT:-${IN%.*}.pdf}"
 IN_DIR="$(cd "$(dirname "$IN")" && pwd)"
 IN_BASE="$(basename "$IN")"
 
 OS="$(uname -s)"
 
-# --- pandoc (Pflicht) ---
-if ! command -v pandoc >/dev/null 2>&1; then
-  echo "Fehler: pandoc fehlt." >&2
+# --- pandoc, sonst python-markdown ---
+HAVE_PANDOC=0
+if command -v pandoc >/dev/null 2>&1; then
+  HAVE_PANDOC=1
+elif ! python3 -c 'import markdown' >/dev/null 2>&1; then
+  echo "Fehler: weder pandoc noch python-markdown vorhanden." >&2
   case "$OS" in
     Darwin)  echo "  Installation: brew install pandoc" >&2 ;;
-    FreeBSD) echo "  Installation: pkg install hs-pandoc  (oder: pkg install pandoc)" >&2 ;;
+    FreeBSD) echo "  Installation: pkg install py312-markdown  (oder: pkg install hs-pandoc)" >&2 ;;
     *)       echo "  Installation: apt install pandoc  bzw.  dnf install pandoc" >&2 ;;
   esac
   exit 1
 fi
 
-# --- Chrome/Chromium finden (Pflicht) ---
+# --- Chrome/Chromium finden ---
 CHROME=""
 if [[ -n "${MD2PDF_CHROME:-}" ]]; then
   if [[ -x "$MD2PDF_CHROME" ]] || command -v "$MD2PDF_CHROME" >/dev/null 2>&1; then
@@ -94,19 +106,39 @@ if [[ -z "$CHROME" ]]; then
   esac
 fi
 
-if [[ -z "$CHROME" ]]; then
-  echo "Fehler: Kein Chrome/Chromium gefunden." >&2
+# --- Engine waehlen: auto = Chrome, sonst WeasyPrint ---
+if [[ "$ENGINE" == "auto" ]]; then
+  if [[ -n "$CHROME" ]]; then ENGINE=chrome
+  elif command -v weasyprint >/dev/null 2>&1; then ENGINE=weasyprint
+  else ENGINE=chrome
+  fi
+fi
+
+if [[ "$ENGINE" == "chrome" && -z "$CHROME" ]]; then
+  echo "Fehler: Kein Chrome/Chromium gefunden$(command -v weasyprint >/dev/null 2>&1 && echo ' (WeasyPrint waere da: --engine weasyprint)' || echo ', kein WeasyPrint')." >&2
   case "$OS" in
     Darwin)  echo "  Chrome installieren oder MD2PDF_CHROME=<pfad> setzen." >&2 ;;
-    FreeBSD) echo "  Installation: pkg install chromium  (Binary heisst 'chrome'), oder MD2PDF_CHROME=<pfad>." >&2 ;;
-    *)       echo "  Installation: apt install chromium  bzw.  dnf install chromium, oder MD2PDF_CHROME=<pfad>." >&2 ;;
+    FreeBSD) echo "  Installation: pkg install py312-weasyprint dejavu  oder  pkg install chromium (Binary 'chrome')." >&2 ;;
+    *)       echo "  Installation: apt install chromium  bzw.  apt install weasyprint, oder MD2PDF_CHROME=<pfad>." >&2 ;;
   esac
   exit 1
 fi
 
-# --- mmdc (optional, nur fuer Mermaid) ---
+if [[ "$ENGINE" == "weasyprint" ]]; then
+  if ! command -v weasyprint >/dev/null 2>&1; then
+    echo "Fehler: weasyprint fehlt (FreeBSD: pkg install py312-weasyprint, Linux: apt install weasyprint)." >&2
+    exit 1
+  fi
+  # Ohne eine einzige Schrift stuerzt WeasyPrint mit Segfault ab
+  if command -v fc-list >/dev/null 2>&1 && [[ -z "$(fc-list 2>/dev/null)" ]]; then
+    echo "Fehler: keine Schriften installiert, WeasyPrint stuerzt sonst ab (FreeBSD: pkg install dejavu)." >&2
+    exit 1
+  fi
+fi
+
+# --- mmdc (optional, nur fuer Mermaid, braucht pandoc) ---
 HAVE_MMDC=0
-if [[ "$USE_MERMAID" -eq 1 ]] && command -v mmdc >/dev/null 2>&1; then
+if [[ "$USE_MERMAID" -eq 1 && "$HAVE_PANDOC" -eq 1 ]] && command -v mmdc >/dev/null 2>&1; then
   HAVE_MMDC=1
 fi
 
@@ -202,29 +234,62 @@ LUA
   LUA_ARGS=(--lua-filter="$TMP/mermaid.lua")
   export MD2PDF_TMP="$TMP"
 else
-  # Mermaid-Bloecke vorhanden, aber kein mmdc -> warnen (nicht abbrechen)
+  # Mermaid-Bloecke vorhanden, aber kein mmdc/pandoc -> warnen (nicht abbrechen)
   if [[ "$USE_MERMAID" -eq 1 ]] && grep -q '^```mermaid' "$IN" 2>/dev/null; then
-    echo "Warnung: Mermaid-Bloecke gefunden, aber 'mmdc' (mermaid-cli) fehlt --" >&2
+    echo "Warnung: Mermaid-Bloecke gefunden, aber 'mmdc' (mermaid-cli) oder pandoc fehlt --" >&2
     echo "         Diagramme bleiben als Code. Installation: npm i -g @mermaid-js/mermaid-cli" >&2
   fi
 fi
 
 # Gerades " an ** bricht mit pandocs Smart-Quotes die Fettschrift
-if grep -nE '"[^[:space:][:alnum:]]*[*][*]|[*][*][^[:space:][:alnum:]]*"' "$IN" >"$TMP/quotes.txt" 2>/dev/null; then
+if [[ "$HAVE_PANDOC" -eq 1 ]] && grep -nE '"[^[:space:][:alnum:]]*[*][*]|[*][*][^[:space:][:alnum:]]*"' "$IN" >"$TMP/quotes.txt" 2>/dev/null; then
   echo "Warnung: gerades \" an ** -- Fettschrift bricht evtl., Sternchen im PDF." >&2
   echo "         Typografische Anfuehrungszeichen verwenden. Betroffene Zeilen:" >&2
   sed 's/^/         /' "$TMP/quotes.txt" >&2
 fi
 
-# --- 1) MD -> self-contained HTML ---
-( cd "$IN_DIR" && pandoc "$IN_BASE" \
-    --standalone --embed-resources \
-    ${LUA_ARGS[@]+"${LUA_ARGS[@]}"} \
-    "${CSS_ARGS[@]}" --resource-path=. \
-    --metadata pagetitle="${IN_BASE%.*}" \
-    -o "$TMP/doc.html" )
+# --- 1) MD -> HTML ---
+if [[ "$HAVE_PANDOC" -eq 1 ]]; then
+  ( cd "$IN_DIR" && pandoc "$IN_BASE" \
+      --standalone --embed-resources \
+      ${LUA_ARGS[@]+"${LUA_ARGS[@]}"} \
+      "${CSS_ARGS[@]}" --resource-path=. \
+      --metadata pagetitle="${IN_BASE%.*}" \
+      -o "$TMP/doc.html" )
+else
+  # python-markdown: CSS inline, Bilder relativ zur .md ueber <base>
+  cat > "$TMP/md2html.py" <<'PY'
+import html, re, sys
+import markdown
+src, out, title, base, *css = sys.argv[1:]
+text = open(src, encoding="utf-8").read()
+# <div class="q"> wie bei pandoc: Inhalt weiter als Markdown lesen
+text = re.sub(r"<div(?![^>]*\bmarkdown=)", '<div markdown="1"', text)
+body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists", "md_in_html", "attr_list"])
+style = "\n".join(open(c, encoding="utf-8").read() for c in css)
+with open(out, "w", encoding="utf-8") as f:
+    f.write('<!DOCTYPE html>\n<html><head><meta charset="utf-8">'
+            f'<base href="{html.escape(base)}"><title>{html.escape(title)}</title>'
+            f"<style>\n{style}\n</style></head><body>\n{body}\n</body></html>\n")
+PY
+  CSS_FILES=()
+  for ((i = 1; i < ${#CSS_ARGS[@]}; i += 2)); do CSS_FILES+=("${CSS_ARGS[$i]}"); done
+  python3 "$TMP/md2html.py" "$IN" "$TMP/doc.html" "${IN_BASE%.*}" "file://$IN_DIR/" "${CSS_FILES[@]}"
+fi
 
-# --- 2) HTML -> PDF (Chrome headless) ---
+# --- 2a) HTML -> PDF (WeasyPrint) ---
+if [[ "$ENGINE" == "weasyprint" ]]; then
+  rm -f "$OUT"
+  if ! weasyprint -u "file://$IN_DIR/" "$TMP/doc.html" "$OUT" 2>"$TMP/weasyprint.err" || [[ ! -s "$OUT" ]]; then
+    cat "$TMP/weasyprint.err" >&2
+    echo "Fehler: PDF konnte nicht erzeugt werden (WeasyPrint)." >&2
+    exit 1
+  fi
+  echo "PDF: $OUT (WeasyPrint$([[ "$HAVE_PANDOC" -eq 1 ]] || echo ', python-markdown'))"
+  exit 0
+fi
+
+# --- 2b) HTML -> PDF (Chrome headless) ---
 # Sandbox-Flags nur auf Linux/FreeBSD (als root/in Jails noetig); macOS ohne.
 SANDBOX_ARGS=()
 if [[ "$OS" != "Darwin" ]]; then
@@ -249,4 +314,4 @@ if [[ ! -s "$OUT" ]]; then
   exit 1
 fi
 
-echo "PDF: $OUT"
+echo "PDF: $OUT (Chrome$([[ "$HAVE_PANDOC" -eq 1 ]] || echo ', python-markdown'))"

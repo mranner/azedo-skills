@@ -1,8 +1,9 @@
 ---
 name: md2pdf
 description: >
-  Rendert Markdown zu einem "schoenen" PDF (Typora-naher Look) via pandoc ->
-  HTML (CSS+SVG inline) -> headless Chrome. Mermaid-Bloecke werden via mmdc
+  Rendert Markdown zu einem "schoenen" PDF (Typora-naher Look) via pandoc
+  oder python-markdown -> HTML (CSS+SVG inline) -> headless Chrome oder
+  WeasyPrint, je nachdem was installiert ist. Mermaid-Bloecke werden via mmdc
   gerendert. Nutze diesen Skill wenn der User aus einer .md-Datei ein PDF
   erzeugen will, Doku als PDF exportieren oder versenden moechte.
   Auch aktiv verwenden wenn der User sagt "mach ein PDF draus",
@@ -15,10 +16,19 @@ description: >
 Rendert eine Markdown-Datei ueber das gebundelte Shell-Script `md2pdf` (bash,
 im Skill-Verzeichnis) zu einem PDF mit Typora-nahem Look.
 
-**Pipeline:** `pandoc` -> self-contained HTML (CSS + SVG inline) -> headless
-Chrome `--print-to-pdf`. Kein LaTeX noetig. Laeuft unter macOS, Linux und FreeBSD.
+**Pipeline:** Markdown -> HTML (CSS + SVG inline) -> PDF. Kein LaTeX noetig.
+Laeuft unter macOS, Linux und FreeBSD. Je Schritt nimmt das Script, was da ist:
 
-**Aufruf:** `"$SKILL_DIR/md2pdf" <input.md> [output.pdf] [--css <file>] [--no-mermaid] [--compact-tables]`
+| Schritt | bevorzugt | sonst |
+|---|---|---|
+| Markdown -> HTML | `pandoc` | python-markdown (`import markdown`), ohne Mermaid |
+| HTML -> PDF | headless Chrome `--print-to-pdf` | WeasyPrint |
+
+Die Ausgabezeile nennt die verwendete Engine, z.B.
+`PDF: doc.pdf (WeasyPrint, python-markdown)`. Auf
+Servern ohne Chrome und pandoc laeuft so WeasyPrint mit python-markdown.
+
+**Aufruf:** `"$SKILL_DIR/md2pdf" <input.md> [output.pdf] [--css <file>] [--no-mermaid] [--compact-tables] [--engine auto|chrome|weasyprint]`
 
 `$SKILL_DIR` ist das Base Directory dieses Skills (dort wo diese SKILL.md liegt).
 
@@ -46,8 +56,8 @@ Chrome `--print-to-pdf`. Kein LaTeX noetig. Laeuft unter macOS, Linux und FreeBS
 
 | Tool                | Pflicht | Paket / Installation                                  |
 |---------------------|---------|-------------------------------------------------------|
-| `pandoc`            | ja      | macOS `brew install pandoc`, FreeBSD `pkg install hs-pandoc`, Linux `apt/dnf install pandoc` |
-| Chrome / Chromium   | ja      | macOS Google Chrome, FreeBSD `pkg install chromium` (Binary heisst `chrome`), Linux `apt/dnf install chromium` |
+| `pandoc` oder python-markdown | eins davon | pandoc: macOS `brew install pandoc`, FreeBSD `pkg install hs-pandoc`, Linux `apt/dnf install pandoc`; python-markdown: FreeBSD `pkg install py312-markdown` |
+| Chrome / Chromium oder WeasyPrint | eins davon | Chrome: macOS Google Chrome, FreeBSD `pkg install chromium` (Binary heisst `chrome`), Linux `apt/dnf install chromium`; WeasyPrint: FreeBSD `pkg install py312-weasyprint dejavu`, Linux `apt install weasyprint` |
 | `mmdc` (mermaid-cli)| nein    | `npm i -g @mermaid-js/mermaid-cli` (nur fuer ```mermaid-Bloecke) |
 | `bash`              | ja      | FreeBSD `pkg install bash` (unter `/usr/local/bin/bash`) |
 
@@ -67,6 +77,7 @@ es wird eine Warnung ausgegeben (kein Abbruch).
 |----------------|-----------------------------------------------------|
 | `--css <file>` | Eigenes Stylesheet statt des eingebauten            |
 | `--no-mermaid` | Mermaid-Rendering ausschalten (Bloecke als Code)    |
+| `--engine <e>` | `auto` (Default: Chrome, sonst WeasyPrint), `chrome` oder `weasyprint` erzwingen |
 | `--compact-tables` | Tabellen mit 9.5pt-Schrift und engerem Padding, fuer breite Tabellen; wirkt auch zusammen mit `--css` |
 
 Die erste Tabellenspalte bricht nie um (`td:first-child { white-space: nowrap; }`
@@ -103,6 +114,7 @@ packen. Das eingebaute CSS setzt dafür `.q { break-inside: avoid; }`; mit
 | Variable        | Zweck                                                       |
 |-----------------|-------------------------------------------------------------|
 | `MD2PDF_CHROME` | Pfad zur Chrome/Chromium-Binary erzwingen (wenn Auto-Discovery fehlschlaegt) |
+| `MD2PDF_ENGINE` | Default fuer `--engine` |
 
 ## Troubleshooting
 
@@ -115,9 +127,11 @@ packen. Das eingebaute CSS setzt dafür `.q { break-inside: avoid; }`; mit
   (`npm i -g @mermaid-js/mermaid-cli`). Auf Linux/FreeBSD nutzt `mmdc` intern
   Puppeteer-Chromium; das Script uebergibt automatisch eine Puppeteer-Config mit
   `--no-sandbox`. Notfalls `PUPPETEER_EXECUTABLE_PATH` auf das System-Chromium setzen.
+- **WeasyPrint bricht mit Segfault ab** -> keine einzige Schrift installiert
+  (`fc-list` leer). Das Script prueft das vorab; FreeBSD `pkg install dejavu`.
 - **Fonts sehen haesslich aus** -> Noto/DejaVu-Fonts installieren
   (Linux `fonts-noto` / `dejavu`, FreeBSD `pkg install noto-basic dejavu`).
-- **Fett erscheint mit Sternchen** -> ein gerades `"` vor oder nach `**` (direkt
+- **Fett erscheint mit Sternchen** (nur pandoc) -> ein gerades `"` vor oder nach `**` (direkt
   oder nur durch Satzzeichen getrennt) stoert pandocs Smart-Quotes, die
   Fettschrift bricht und die `**` stehen im PDF (z.B. `**„Zitat …":**`). Typografische Anfuehrungszeichen verwenden (`„…“`,
   `“…”`). Das Script warnt vor dem Rendern und nennt die betroffenen Zeilen.
