@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.68
+
+- wp-nf - neue Referenz `submit-simulieren.md`: Absenden ohne Actions nachstellen (Pflicht und Sichtbarkeit nach Conditional Logic), Bedingungen per Model-API umbauen; description um "Formular lässt sich nicht absenden"
+
 ### 1.76.67
 
 - mail-as-me: Faktencheck (Schritt 4) prüft auch unbekannte Begriffe und Kürzel aus dem Auftrag und fragt sie vor dem Entwurf nach (Diktatfehler wie "BHB" statt "PHP")

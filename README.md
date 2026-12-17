@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.67
+### 1.76.68
 
-- mail-as-me: Faktencheck (Schritt 4) prüft auch unbekannte Begriffe und Kürzel aus dem Auftrag und fragt sie vor dem Entwurf nach (Diktatfehler wie "BHB" statt "PHP")
+- wp-nf - neue Referenz `submit-simulieren.md`: Absenden ohne Actions nachstellen (Pflicht und Sichtbarkeit nach Conditional Logic), Bedingungen per Model-API umbauen; description um "Formular lässt sich nicht absenden"

@@ -3,8 +3,8 @@ name: wp-nf
 description: >
   Ninja Forms per WP-CLI: Formulare auflisten, Felder und Settings auslesen,
   CSS-Klassen für Click-Tracking setzen, Formulare exportieren und neu anlegen
-  (Backup, Klonen). Auch bei "NF-Formular", "Formular exportieren". Trigger:
-  /wp-nf.
+  (Backup, Klonen), Absenden ohne Actions nachstellen. Auch bei "NF-Formular",
+  "Formular exportieren", "Formular lässt sich nicht absenden". Trigger: /wp-nf.
 allowed-tools: [Bash, Read, Write]
 ---
 
@@ -41,6 +41,7 @@ daneben:
 | `references/wpml-writes.md` | Ein Write auf einem WPML-Uebersetzungsformular kann das Feld ins Quellformular verschieben — `parent_id`-Guard, Reparatur, und die Abwaegung Model-API gegen direktes SQL |
 | `references/preflight.md` | Drift ueber die vier Ablagen plus `parent_id`/Feldzahl — vor und nach **jedem** Write, sonst bleibt ein halb wirkungsloser Fix unbemerkt |
 | `references/export-import.md` | `.nff`-Export als Backup vor dem Write und als Sollwert der Feldzahl; Anlegen aus Definition zum Klonen und Wiederherstellen — `import_form()` per CLI laesst die Felder leer |
+| `references/submit-simulieren.md` | Absenden ohne Actions nachstellen, wenn ein Formular mit `required-error` auf einem Nicht-Pflichtfeld haengt; Conditional-Logic-Regeln umbauen |
 
 ---
 
