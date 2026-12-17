@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.65
+### 1.76.66
 
-- swos: `vlan --json` liefert zusätzlich `member_ports` (1-basiert wie `--members`/`--port`), `members` bleibt 0-basiert
+- mail-as-me: versand.md - mehrere Mails je ein eigenes mktemp -d, weil --send nach Exit 0 das ganze Verzeichnis löscht

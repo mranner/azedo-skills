@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.66
+
+- mail-as-me: versand.md - mehrere Mails je ein eigenes mktemp -d, weil --send nach Exit 0 das ganze Verzeichnis löscht
+
 ### 1.76.65
 
 - swos: `vlan --json` liefert zusätzlich `member_ports` (1-basiert wie `--members`/`--port`), `members` bleibt 0-basiert

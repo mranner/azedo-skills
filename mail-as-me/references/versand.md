@@ -90,6 +90,12 @@ sucht es dort (ein `grep` auf die rohe `.eml` findet es nicht, der Body ist
 quoted-printable kodiert). Details im swaks-Skill, Abschnitt "Vor dem Versand
 prüfen".
 
+**Mehrere Mails: je Mail ein eigenes `mktemp -d`.** `--send` löscht nach Exit `0`
+das ganze Verzeichnis der `.eml`. Liegen mehrere Mails in einem `$M`, nimmt der
+erste Versand die übrigen mit - die folgenden `--send` enden mit Exit `1`, nicht
+gesendet. Bau, `--verify` und `--send` laufen deshalb pro Mail in einem eigenen
+Verzeichnis. Aufgetreten 2026-12-17 bei fünf Kundenmails.
+
 **Anhänge:** pro Datei ein `--attach <absoluter pfad>` an den Bau-Aufruf; Bau,
 `--verify` und `--send` laufen unverändert.
 
