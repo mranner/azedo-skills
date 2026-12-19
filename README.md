@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.70
+### 1.76.71
 
-- wiki: ohne Präfix und mit mehreren Wikis nimmt der Skill das eine, in das die Sitzung geschrieben hat, und nennt es; nur sonst fragt er nach - nach jedem Lauf zu ernten kostete sonst jedes Mal eine Rückfrage
+- wiki: ob die Sitzung nur in ein Wiki geschrieben hat, belegen eigene Edits und Commits; vorgefundene Änderungen aus `git status` zählen nicht

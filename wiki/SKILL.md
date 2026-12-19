@@ -50,7 +50,7 @@ Vor jeder Operation:
    | Lage | Verhalten |
    |---|---|
    | genau **ein** lokales Wiki | das ist der Default, ohne Rückfrage |
-   | **mehrere**, die Sitzung hat nur in **einem** geschrieben (`git status`, Commits der Sitzung) | dieses, im ersten Satz der Antwort genannt |
+   | **mehrere**, die Sitzung hat nur in **einem** selbst geschrieben (eigene Edits und Commits; vorgefundene Änderungen zählen nicht) | dieses, im ersten Satz der Antwort genannt |
    | **mehrere**, sonst | die Namen nennen und nachfragen, keins wählen |
    | **keins** | auf `/wiki init <name>` hinweisen |
 
