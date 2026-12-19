@@ -50,7 +50,8 @@ Vor jeder Operation:
    | Lage | Verhalten |
    |---|---|
    | genau **ein** lokales Wiki | das ist der Default, ohne Rückfrage |
-   | **mehrere** lokale Wikis | die Namen nennen und nachfragen, keins wählen |
+   | **mehrere**, die Sitzung hat nur in **einem** geschrieben (`git status`, Commits der Sitzung) | dieses, im ersten Satz der Antwort genannt |
+   | **mehrere**, sonst | die Namen nennen und nachfragen, keins wählen |
    | **keins** | auf `/wiki init <name>` hinweisen |
 
 2. Wiki-Root ableiten: `WIKI_ROOT = wiki/<name>/` — **relativ zum Projekt-Root**

@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.70
+
+- wiki: ohne Präfix und mit mehreren Wikis nimmt der Skill das eine, in das die Sitzung geschrieben hat, und nennt es; nur sonst fragt er nach - nach jedem Lauf zu ernten kostete sonst jedes Mal eine Rückfrage
+
 ### 1.76.69
 
 - md2pdf - WeasyPrint als zweite PDF-Engine (`--engine auto|chrome|weasyprint`, Env `MD2PDF_ENGINE`, Auto: Chrome, sonst WeasyPrint) und python-markdown als Fallback ohne pandoc; Vorabprüfung auf fehlende Schriften (WeasyPrint-Segfault); Ausgabe nennt die Engine
