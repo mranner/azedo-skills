@@ -15,6 +15,11 @@ import urllib.parse
 import urllib.request
 
 API_BASE = "https://api.cloudns.net/dns"
+DOMAINS_BASE = "https://api.cloudns.net/domains"
+
+# IANA-Verzeichnis: welcher RDAP-Server fuer welche TLD zustaendig ist.
+
+RDAP_BOOTSTRAP = "https://data.iana.org/rdap/dns.json"
 
 CONFIG_PATH = os.environ.get(
     "CLOUDNS_CONFIG",
@@ -82,14 +87,14 @@ def auth_label(auth):
 
 # --- API --------------------------------------------------------------------
 
-def api(endpoint, params, auth):
+def api(endpoint, params, auth, base=API_BASE):
     """POST auf die ClouDNS-API. Fehler kommen als HTTP 200 mit status=Failed."""
     data = dict(auth)
     data.update({k: v for k, v in params.items() if v is not None})
     # doseq: Listenwerte wie ns[] als wiederholten Parameter senden.
     body = urllib.parse.urlencode(data, doseq=True).encode()
 
-    req = urllib.request.Request(f"{API_BASE}/{endpoint}", data=body)
+    req = urllib.request.Request(f"{base}/{endpoint}", data=body)
     try:
         with urllib.request.urlopen(req, timeout=30) as resp:
             payload = json.loads(resp.read().decode())
@@ -515,6 +520,53 @@ def cmd_dnssec(args, auth):
             print(f"  {entry}")
 
 
+def rdap_status(domain, servers):
+    """frei, vergeben oder unbekannt - 404 der Registry heisst frei."""
+    tld = domain.split(".", 1)[1]
+    server = servers.get(tld)
+    if not server:
+        return "unbekannt (kein RDAP)"
+    req = urllib.request.Request(f"{server.rstrip('/')}/domain/{domain}",
+                                 headers={"Accept": "application/rdap+json",
+                                          # Manche Registries sperren den urllib-Default mit 403.
+                                          "User-Agent": "cloudns-skill"})
+    try:
+        with urllib.request.urlopen(req, timeout=30):
+            return "vergeben"
+    except urllib.error.HTTPError as e:
+        return "frei" if e.code == 404 else f"unbekannt (HTTP {e.code})"
+    except urllib.error.URLError as e:
+        return f"unbekannt ({e.reason})"
+
+
+def cmd_check_domain(args, auth):
+    # check-available.json verlangt Guthaben im Account, deshalb RDAP.
+
+    tlds = [t.lstrip(".").lower() for t in args.tld]
+    prices = api("pricing-list.json", {}, auth, base=DOMAINS_BASE)
+    try:
+        with urllib.request.urlopen(RDAP_BOOTSTRAP, timeout=30) as resp:
+            services = json.loads(resp.read().decode())["services"]
+    except (urllib.error.URLError, ValueError, KeyError) as e:
+        die(f"RDAP-Verzeichnis nicht lesbar: {e}")
+    servers = {t: urls[0] for tl, urls in services for t in tl}
+
+    rows = [("DOMAIN", "STATUS", "REGISTRIERUNG", "VERLAENGERUNG", "TRANSFER", "MAX. JAHRE")]
+    for tld in tlds:
+        domain = f"{args.name}.{tld}"
+        price = prices.get(tld) or {}
+        rows.append((domain, rdap_status(domain, servers),
+                     str(price.get("price_registration", "-")),
+                     str(price.get("price_renew", "-")),
+                     str(price.get("price_transfer", "-")),
+                     str(price.get("max_registration_period", "-"))))
+
+    widths = [max(len(row[i]) for row in rows) for i in range(len(rows[0]))]
+    for row in rows:
+        print("  ".join(cell.ljust(widths[i]) for i, cell in enumerate(row)).rstrip())
+    print("\nPreise laut ClouDNS-Preisliste, ohne Waehrungsangabe der API; '-' = TLD nicht im Angebot.")
+
+
 def cmd_verify(args, auth):
     zone = args.zone
     name = fqdn(args.host, zone) if args.host else zone
@@ -590,6 +642,10 @@ def main():
     sp.add_argument("--host")
     sp.add_argument("--type", default="A")
 
+    sp = sub.add_parser("check-domain", help="Verfuegbarkeit (RDAP) und ClouDNS-Preise")
+    sp.add_argument("name", help="Name ohne TLD, z.B. example")
+    sp.add_argument("--tld", nargs="+", required=True, help="eine oder mehrere TLDs")
+
     args = p.parse_args()
 
     if args.cmd == "setup":
@@ -603,7 +659,7 @@ def main():
         "create-zone": cmd_create_zone, "list": cmd_list,
         "add": cmd_add, "modify": cmd_modify, "delete": cmd_delete,
         "export": cmd_export, "import": cmd_import, "soa": cmd_soa,
-        "dnssec": cmd_dnssec, "verify": cmd_verify,
+        "dnssec": cmd_dnssec, "verify": cmd_verify, "check-domain": cmd_check_domain,
     }
     handlers[args.cmd](args, auth)
 

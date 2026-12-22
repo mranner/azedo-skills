@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.71
+### 1.76.72
 
-- wiki: ob die Sitzung nur in ein Wiki geschrieben hat, belegen eigene Edits und Commits; vorgefundene Änderungen aus `git status` zählen nicht
+- cloudns: neuer Subcommand `check-domain <name> --tld ...` - Verfügbarkeit per RDAP (IANA-Verzeichnis), Preise für Registrierung, Verlängerung und Transfer aus der ClouDNS-Preisliste. `check-available.json` scheidet aus, weil die API ohne Guthaben im Konto ablehnt.

@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.72
+
+- cloudns: neuer Subcommand `check-domain <name> --tld ...` - Verfügbarkeit per RDAP (IANA-Verzeichnis), Preise für Registrierung, Verlängerung und Transfer aus der ClouDNS-Preisliste. `check-available.json` scheidet aus, weil die API ohne Guthaben im Konto ablehnt.
+
 ### 1.76.71
 
 - wiki: ob die Sitzung nur in ein Wiki geschrieben hat, belegen eigene Edits und Commits; vorgefundene Änderungen aus `git status` zählen nicht

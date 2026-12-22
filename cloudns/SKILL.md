@@ -2,13 +2,13 @@
 name: cloudns
 description: >
   DNS-Records bei ClouDNS lesen und setzen, mit autoritativer Gegenprobe gegen
-  die Nameserver; Master-Zonen anlegen, die Zone im BIND-Format sichern und
-  zurueckspielen, SOA samt Serial und DNSSEC-Status lesen. Zonen loeschen und
-  DNSSEC schalten kann er nicht. Nutze diesen Skill, wenn eine Zone bei ClouDNS
-  liegt oder dorthin soll (Nameserver auf cloudns.net oder dorthin aufloesende
-  Vanity-Nameserver), nicht fuer eigene BIND-Server oder Hetzner. Auch bei
-  "setz den CNAME", "leg die Zone bei ClouDNS an", "sichere die Zone bevor wir
-  umstellen", "ist DNSSEC aktiv". Trigger: /cloudns.
+  die Nameserver; Master-Zonen anlegen, Zone im BIND-Format sichern und
+  zurueckspielen, SOA und DNSSEC-Status lesen; pruefen, ob eine Domain frei ist
+  und was sie kostet. Nutze diesen Skill, wenn eine Zone bei ClouDNS liegt oder
+  dorthin soll (NS auf cloudns.net oder Vanity-NS dorthin), nicht fuer eigene
+  BIND-Server oder Hetzner. Auch bei "setz den CNAME", "leg die Zone bei
+  ClouDNS an", "sichere die Zone bevor wir umstellen", "ist DNSSEC aktiv",
+  "was kostet die Domain". Trigger: /cloudns.
 ---
 # cloudns -- DNS-Records bei ClouDNS
 
@@ -75,6 +75,7 @@ cloudns import <zone> --file <datei> [--format bind|tinydns] [--delete-existing]
 cloudns soa    <zone>
 cloudns dnssec <zone>
 cloudns verify <zone> [--host <h>] [--type <t>]
+cloudns check-domain <name> --tld <tld> [<tld> ...]
 ```
 
 Der Hostteil steht **ohne** Zone: `--host elternportal` fuer
@@ -140,6 +141,23 @@ und `The DNSSEC is not active` - das ist die Auskunft und kein Fehler, der
 Skill gibt sie als solche aus statt abzubrechen.
 
 Beides ist read-only: DNSSEC aktivieren oder abschalten kann der Skill nicht.
+
+## Domain frei und Preis
+
+`check-domain example --tld app com it` zeigt je Domain den Status und die
+ClouDNS-Preise fuer Registrierung, Verlaengerung und Transfer. Nur lesend,
+registrieren kann der Skill nicht.
+
+- **Der Status kommt aus RDAP, nicht von ClouDNS.** `check-available.json`
+  antwortet `You don't have enough money in your balance`, solange das Konto
+  kein Guthaben hat. Den RDAP-Server je TLD liefert das IANA-Verzeichnis,
+  HTTP 404 der Registry heisst frei.
+- **`unbekannt (kein RDAP)`** steht bei TLDs ohne RDAP-Server (viele ccTLDs).
+  whois ersetzt das nicht verlaesslich: TLDs ohne whois-Server melden dort
+  scheinbar "vergeben". Belastbar sind dann die Registry-Webseite oder die
+  NS-Delegation (`dig NS <domain>`).
+- **Die Preisliste nennt keine Waehrung.** Den Betrag deshalb ohne Waehrung
+  weitergeben oder im ClouDNS-Konto nachsehen.
 
 ## Guard-Rails
 
