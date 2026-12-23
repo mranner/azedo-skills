@@ -18,7 +18,7 @@ läuft auf FreeBSD, Linux und macOS.
 
 | Befehl | Zweck |
 |---|---|
-| `who` | eigene Session: Name, cwd, PID, Session-ID, bridge-Adresse |
+| `who --alias <kontext>-session` | eigene Session: Name, cwd, PID, Session-ID, bridge-Adresse, `peer`-Zeile für die Gegenseite |
 | `peer <adresse> [alias]` | Gegenstelle für diese Session merken |
 | `list` | erreichbare Sessions (kein Script-Befehl, siehe unten) |
 | `send <ziel> <text>` | Nachrichtentext samt Handshake-Kopf bauen |
@@ -84,6 +84,28 @@ Zeilenanfang:
 
 Die `msg-id` sind vier Hex-Zeichen. Sie muss nicht global eindeutig sein, sondern
 nur innerhalb der laufenden Unterhaltung unterscheidbar.
+
+## `who` -- eigene Adresse ausgeben
+
+Bei `/bridge who` selbst einen Alias `<kontext>-session` wählen und mitgeben. Der
+Kontext ist, was diese Session für die Gegenseite unterscheidbar macht: Maschine
+(`mac-session`), Thema (`spec-session`) oder Projekt. Kleinbuchstaben, ein Wort vor
+`-session`.
+
+```bash
+python3 "$SKILL_DIR/bridge" who --alias spec-session
+```
+
+Die Script-Ausgabe **unverändert** in einem Codeblock wiedergeben, ohne Umformatieren
+oder Zusammenfassen. Sie endet mit der Zeile für die Gegenseite:
+
+```
+/bridge peer bridge:session_01Abc... spec-session
+```
+
+Ist die Session nicht gebridgt, fehlt diese Zeile, siehe
+[Wenn keine Adresse herauskommt](#wenn-keine-adresse-herauskommt). `--json` liefert den
+vollständigen Datensatz, `--id` nur die Adresse.
 
 ## Gegenstelle merken
 

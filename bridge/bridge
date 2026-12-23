@@ -9,7 +9,7 @@
 #
 # Der Handshake liegt im Nachrichtentext selbst, nicht in der Konfiguration der
 # Gegenseite: eine Session ohne installierten Skill kann trotzdem quittieren.
-# version 1.76.72
+# version 1.76.73
 #
 # stdlib only, keine pip-Abhaengigkeiten. Laeuft auf FreeBSD, Linux und macOS.
 
@@ -85,21 +85,39 @@ def cmd_who(args):
         print(address)
         return
 
-    result = {
-        "name": data.get("name"),
-        "cwd": data.get("cwd"),
-        "pid": data.get("pid"),
-        "session_id": data.get("sessionId"),
-        "bridge_session_id": data.get("bridgeSessionId"),
-        "address": address,
-    }
+    hinweis = ("Diese Session ist nicht gebridgt (Feld bridgeSessionId fehlt) und von "
+               "aussen nicht adressierbar. Remote Control aktivieren, dann erneut aufrufen.")
+
     if args.json:
-        result["raw"] = data
+        result = {
+            "name": data.get("name"),
+            "cwd": data.get("cwd"),
+            "pid": data.get("pid"),
+            "session_id": data.get("sessionId"),
+            "bridge_session_id": data.get("bridgeSessionId"),
+            "address": address,
+            "raw": data,
+        }
+        if not address:
+            result["hinweis"] = hinweis
+        print(json.dumps(result, indent=2, ensure_ascii=False))
+        return
+
+    rows = [
+        ("Name", data.get("name")),
+        ("cwd", data.get("cwd")),
+        ("PID", data.get("pid")),
+        ("Session-ID", data.get("sessionId")),
+        ("Adresse", address or "- (nicht gebridgt)"),
+    ]
+    for label, value in rows:
+        print(f"{label + ':':<12}{value if value is not None else '-'}")
+    print()
     if not address:
-        result["hinweis"] = ("Diese Session ist nicht gebridgt (Feld bridgeSessionId "
-                             "fehlt) und von aussen nicht adressierbar. Remote Control "
-                             "aktivieren, dann erneut aufrufen.")
-    print(json.dumps(result, indent=2, ensure_ascii=False))
+        print(hinweis)
+        return
+    print("Fuer die Gegenseite zum Kopieren:")
+    print(f"/bridge peer {address} {args.alias or '<kontext>-session'}")
 
 
 def cmd_peer(args):
@@ -198,6 +216,7 @@ def main():
     w.add_argument("--id", action="store_true",
                    help="nur die Adresse 'bridge:session_...' ausgeben, zum Kopieren")
     w.add_argument("--json", action="store_true", help="vollstaendiger Datensatz als JSON")
+    w.add_argument("--alias", help="Alias-Vorschlag fuer die peer-Zeile, z.B. spec-session")
     w.set_defaults(func=cmd_who)
 
     r = sub.add_parser("peer", help="Gegenstelle fuer diese Session pruefen und merken")

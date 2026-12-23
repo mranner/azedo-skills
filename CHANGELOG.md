@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.73
+
+- bridge: `who` gibt die Angaben immer im selben Textblock aus (JSON nur noch mit `--json`) und schließt mit einer kopierfertigen Zeile `/bridge peer <adresse> <kontext>-session`; den Alias wählt die Session per `--alias` nach Kontext (z.B. `spec-session`, `mac-session`)
+
 ### 1.76.72
 
 - cloudns: neuer Subcommand `check-domain <name> --tld ...` - Verfügbarkeit per RDAP (IANA-Verzeichnis), Preise für Registrierung, Verlängerung und Transfer aus der ClouDNS-Preisliste. `check-available.json` scheidet aus, weil die API ohne Guthaben im Konto ablehnt.
