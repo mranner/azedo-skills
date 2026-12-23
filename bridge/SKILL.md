@@ -103,6 +103,11 @@ oder Zusammenfassen. Sie endet mit der Zeile für die Gegenseite:
 /bridge peer bridge:session_01Abc... spec-session
 ```
 
+Die Adresse wird vom User kopiert: sie steht **immer vollständig** da
+(`bridge:session_` samt der ganzen ID), nie gekürzt, nie mit Punkt, Komma oder
+Klammer direkt dahinter. Das gilt auch, wenn sie später im Fließtext genannt wird -
+dann in Backticks oder in einer eigenen Zeile.
+
 Ist die Session nicht gebridgt, fehlt diese Zeile, siehe
 [Wenn keine Adresse herauskommt](#wenn-keine-adresse-herauskommt). `--json` liefert den
 vollständigen Datensatz, `--id` nur die Adresse.

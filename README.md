@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.73
+### 1.76.74
 
-- bridge: `who` gibt die Angaben immer im selben Textblock aus (JSON nur noch mit `--json`) und schließt mit einer kopierfertigen Zeile `/bridge peer <adresse> <kontext>-session`; den Alias wählt die Session per `--alias` nach Kontext (z.B. `spec-session`, `mac-session`)
+- bridge: die Adresse aus `who` steht im Chat immer vollständig und ohne angehängtes Satzzeichen, damit sie sich kopieren lässt
