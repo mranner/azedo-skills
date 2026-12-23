@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.75
+
+- md2pdf: Tabellenzellen brechen um (`overflow-wrap: break-word`) statt die erste Spalte einzeilig zu halten; breite Tabellen wurden sonst am rechten Seitenrand abgeschnitten. SKILL.md nennt die Spaltenbreite über die Trennzeile
+
 ### 1.76.74
 
 - bridge: die Adresse aus `who` steht im Chat immer vollständig und ohne angehängtes Satzzeichen, damit sie sich kopieren lässt

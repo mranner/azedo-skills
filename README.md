@@ -831,6 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.74
+### 1.76.75
 
-- bridge: die Adresse aus `who` steht im Chat immer vollständig und ohne angehängtes Satzzeichen, damit sie sich kopieren lässt
+- md2pdf: Tabellenzellen brechen um (`overflow-wrap: break-word`) statt die erste Spalte einzeilig zu halten; breite Tabellen wurden sonst am rechten Seitenrand abgeschnitten. SKILL.md nennt die Spaltenbreite über die Trennzeile

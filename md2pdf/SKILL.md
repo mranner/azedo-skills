@@ -80,8 +80,10 @@ es wird eine Warnung ausgegeben (kein Abbruch).
 | `--engine <e>` | `auto` (Default: Chrome, sonst WeasyPrint), `chrome` oder `weasyprint` erzwingen |
 | `--compact-tables` | Tabellen mit 9.5pt-Schrift und engerem Padding, fuer breite Tabellen; wirkt auch zusammen mit `--css` |
 
-Die erste Tabellenspalte bricht nie um (`td:first-child { white-space: nowrap; }`
-im eingebauten CSS) - Zeilentitel bleiben einzeilig.
+Tabellenzellen brechen um (`td { overflow-wrap: break-word; }` im eingebauten CSS),
+breite Tabellen bleiben so innerhalb der Seite. Die Spaltenbreite steuert bei pandoc
+die Strichzahl je Spalte in der Trennzeile (`|------|--|`); `--compact-tables`
+verkleinert nur die Schrift.
 
 ## Seitenumbrüche steuern
 

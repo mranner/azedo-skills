@@ -2,7 +2,7 @@
 
 # MainWP Abilities API helper
 # stdlib only, no pip dependencies
-# version 1.76.74
+# version 1.76.75
 
 import argparse
 import base64
