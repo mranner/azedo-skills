@@ -149,6 +149,9 @@ Installation keinen Symlink, und auf der eigenen Maschine faellt das nie auf.
 Und ob CHANGELOG.md einen Abschnitt `### <x.y.z>` fuer die Version in
 `VERSION` hat - bei 1.70.2 bis 1.70.6 war nur `VERSION` hochgezaehlt worden.
 Ebenso, ob jede Kopfzeile `# version <x.y.z>` der Scripts auf `VERSION` steht.
+Und ob eine SKILL.md ein `$` mit Ziffer enthält: Claude Code ersetzt es beim Laden
+mit Argumenten durch ein Argumentwort, ein `xargs`-Beispiel mit Positionsparameter
+läuft dann still mit falschen Werten.
 Exit 0 heisst sauber, Exit 1 nennt die Fehler; Warnungen (unbekannter
 Schluessel, Body ueber 500 Zeilen, Description ab 600 Zeichen, verwaister
 Name in `install.sh`) aendern den

@@ -831,7 +831,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.76
+### 1.76.77
 
-- mainwp: die `xargs`-Beispiele setzen die ID als `{}` direkt in den Befehl statt als Positionsparameter der Subshell. Beim Laden mit Argumenten ersetzt Claude Code Dollar-Ziffer im Skilltext durch ein Argumentwort; die Abfragen liefen dann still mit diesem Wort statt der Site-ID
-- mainwp: SKILL.md durchgehend mit echten Umlauten statt ae/oe/ue
+- lint-skills: Fehler bei Dollar-Ziffer in einer SKILL.md - Claude Code ersetzt sie beim Laden mit Argumenten durch ein Argumentwort, Beispielbefehle laufen dann still mit falschen Werten

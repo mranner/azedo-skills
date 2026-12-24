@@ -177,6 +177,16 @@ def pruefe(verzeichnis):
             "Inhalt nach references/"
         )
 
+    # Dollar-Ziffer ersetzt Claude Code beim Laden durch ein Argumentwort
+
+    for nr, zeile in enumerate(text.splitlines(), 1):
+        if re.search(r"\$[0-9]", zeile):
+            fehler.append(
+                f"Zeile {nr}: Dollar-Ziffer im Text - Claude Code ersetzt sie beim "
+                "Laden mit Argumenten durch ein Argumentwort (xargs: {} statt "
+                "Positionsparameter)"
+            )
+
     warnungen.extend(pruefe_referenzen(verzeichnis))
 
     return fehler, warnungen
