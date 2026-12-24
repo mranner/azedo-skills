@@ -4,8 +4,7 @@ description: >
   PHP-Code-Formatierung nach PSR-2 mit azedo-spezifischen Anpassungen,
   inklusive Reihenfolge neuer Methoden und Hook-Registrierungen.
   Wende diesen Skill IMMER automatisch an, wenn du PHP-Code schreibst oder änderst —
-  auch ohne expliziten Aufruf. Der User kann den Skill auch manuell auslösen mit
-  /php-formatting oder "formatiere den PHP Code".
+  auch ohne expliziten Aufruf. Auch bei "formatiere den PHP Code".
   Trigger: /php-formatting, jede PHP-Datei die erstellt oder bearbeitet wird.
 allowed-tools: [Read, Edit, Write]
 ---

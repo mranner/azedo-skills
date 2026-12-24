@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.80
+
+- mainwp, md2pdf, php-formatting: Description gekürzt - Technik-Details und doppelter `/php-formatting`-Hinweis raus, die Nutzerformulierungen bleiben
+
 ### 1.76.79
 
 - README: skillOverrides - `tmux` auf `name-only` ergänzt

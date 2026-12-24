@@ -837,6 +837,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.79
+### 1.76.80
 
-- README: skillOverrides - `tmux` auf `name-only` ergänzt
+- mainwp, md2pdf, php-formatting: Description gekürzt - Technik-Details und doppelter `/php-formatting`-Hinweis raus, die Nutzerformulierungen bleiben

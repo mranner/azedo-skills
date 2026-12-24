@@ -1,10 +1,8 @@
 ---
 name: md2pdf
 description: >
-  Rendert Markdown zu einem "schoenen" PDF (Typora-naher Look) via pandoc
-  oder python-markdown -> HTML (CSS+SVG inline) -> headless Chrome oder
-  WeasyPrint, je nachdem was installiert ist. Mermaid-Bloecke werden via mmdc
-  gerendert. Nutze diesen Skill wenn der User aus einer .md-Datei ein PDF
+  Rendert Markdown zu einem "schoenen" PDF (Typora-naher Look), auch mit
+  Mermaid-Bloecken. Nutze diesen Skill wenn der User aus einer .md-Datei ein PDF
   erzeugen will, Doku als PDF exportieren oder versenden moechte.
   Auch aktiv verwenden wenn der User sagt "mach ein PDF draus",
   "Markdown zu PDF", "Doku als PDF exportieren", o.ae.

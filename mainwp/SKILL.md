@@ -3,8 +3,7 @@ name: mainwp
 description: >
   MainWP Dashboard: WordPress-Sites netzwerkübergreifend
   verwalten. Sites auflisten, Updates prüfen, installieren und ihre Historie
-  abfragen, Plugins und Themes verwalten, Clients und Tags organisieren. Generischer Abilities-
-  Executor — kann dynamisch alle verfügbaren MainWP-Abilities ausführen.
+  abfragen, Plugins und Themes verwalten, Clients und Tags organisieren.
   Nutze diesen Skill wenn der User WordPress-Sites übergreifend verwalten,
   Updates einspielen oder Site-Informationen abrufen will. Auch bei
   "wann wurde das Plugin auf Site X aktualisiert".
