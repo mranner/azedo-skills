@@ -831,6 +831,7 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.75
+### 1.76.76
 
-- md2pdf: Tabellenzellen brechen um (`overflow-wrap: break-word`) statt die erste Spalte einzeilig zu halten; breite Tabellen wurden sonst am rechten Seitenrand abgeschnitten. SKILL.md nennt die Spaltenbreite über die Trennzeile
+- mainwp: die `xargs`-Beispiele setzen die ID als `{}` direkt in den Befehl statt als Positionsparameter der Subshell. Beim Laden mit Argumenten ersetzt Claude Code Dollar-Ziffer im Skilltext durch ein Argumentwort; die Abfragen liefen dann still mit diesem Wort statt der Site-ID
+- mainwp: SKILL.md durchgehend mit echten Umlauten statt ae/oe/ue
