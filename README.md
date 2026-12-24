@@ -54,6 +54,7 @@ Auf jedem Arbeitsrechner in `~/.claude/settings.json` gleich setzen:
   "morning": "off",
   "novamira": "name-only",
   "swos": "name-only",
+  "tmux": "name-only",
   "wp-block-development": "name-only",
   "wp-block-themes": "name-only",
   "wp-patterns": "name-only",
@@ -836,6 +837,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.78
+### 1.76.79
 
-- README: skillOverrides - Widget-Builder, `claude-approvals`, `google-workspace`, `import-memory` und `morning` auf jedem Rechner `off`; Browser- und Desktop-Skills auf FreeBSD-Servern zusätzlich `off`
+- README: skillOverrides - `tmux` auf `name-only` ergänzt

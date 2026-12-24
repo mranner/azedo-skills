@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.79
+
+- README: skillOverrides - `tmux` auf `name-only` ergänzt
+
 ### 1.76.78
 
 - README: skillOverrides - Widget-Builder, `claude-approvals`, `google-workspace`, `import-memory` und `morning` auf jedem Rechner `off`; Browser- und Desktop-Skills auf FreeBSD-Servern zusätzlich `off`
