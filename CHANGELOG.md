@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.78
+
+- README: skillOverrides - Widget-Builder, `claude-approvals`, `google-workspace`, `import-memory` und `morning` auf jedem Rechner `off`; Browser- und Desktop-Skills auf FreeBSD-Servern zusätzlich `off`
+
 ### 1.76.77
 
 - lint-skills: Fehler bei Dollar-Ziffer in einer SKILL.md - Claude Code ersetzt sie beim Laden mit Argumenten durch ein Argumentwort, Beispielbefehle laufen dann still mit falschen Werten
