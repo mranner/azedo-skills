@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.76.81
+
+- md2pdf: Links auf lokale Dateien (relativ, absoluter Pfad, `file:`) erscheinen im PDF als Text statt als Link ins Leere - mit pandoc und Chrome zeigten sie auf das gelöschte temporäre Verzeichnis, mit python-markdown auf den Pfad der Quelle. Weblinks, `mailto:`, `tel:` und Anker bleiben Links
+
 ### 1.76.80
 
 - mainwp, md2pdf, php-formatting: Description gekürzt - Technik-Details und doppelter `/php-formatting`-Hinweis raus, die Nutzerformulierungen bleiben

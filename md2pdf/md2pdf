@@ -4,7 +4,7 @@
 # Pipeline: pandoc (sonst python-markdown) -> HTML (CSS + SVG inline)
 #           -> headless Chrome --print-to-pdf (sonst WeasyPrint)
 # Mermaid-Codebloecke (```mermaid) werden via mmdc zu SVG gerendert und eingebettet (optional, nur mit pandoc).
-# version 1.76.80
+# version 1.76.81
 #
 # Usage:  md2pdf <input.md> [output.pdf] [--css <file>] [--no-mermaid] [--compact-tables] [--engine auto|chrome|weasyprint]
 #         (ohne output.pdf -> gleicher Name/Ordner mit .pdf; ueberschreibt eine vorhandene .pdf)
@@ -194,8 +194,22 @@ CSS
   CSS_ARGS+=(--css "$TMP/compact.css")
 fi
 
-# --- Lua-Filter fuer Mermaid nur schreiben, wenn mmdc verfuegbar ---
+# --- Lua-Filter: Links auf lokale Dateien fuehren im PDF ins Leere, nur Linktext behalten ---
 LUA_ARGS=()
+if [[ "$HAVE_PANDOC" -eq 1 ]]; then
+  cat > "$TMP/links.lua" <<'LUA'
+function Link(el)
+  local t = el.target
+  if t:sub(1, 1) == "#" then return nil end
+  local scheme = t:match("^(%a[%w+.-]*):")
+  if scheme ~= nil and scheme:lower() ~= "file" then return nil end
+  return el.content
+end
+LUA
+  LUA_ARGS=(--lua-filter="$TMP/links.lua")
+fi
+
+# --- Lua-Filter fuer Mermaid nur schreiben, wenn mmdc verfuegbar ---
 if [[ "$HAVE_MMDC" -eq 1 ]]; then
   # Puppeteer-Config: auf Linux/FreeBSD (und als root/in Jails) braucht das
   # von mmdc gestartete Chromium meist --no-sandbox.
@@ -231,7 +245,7 @@ function CodeBlock(el)
   return nil
 end
 LUA
-  LUA_ARGS=(--lua-filter="$TMP/mermaid.lua")
+  LUA_ARGS+=(--lua-filter="$TMP/mermaid.lua")
   export MD2PDF_TMP="$TMP"
 else
   # Mermaid-Bloecke vorhanden, aber kein mmdc/pandoc -> warnen (nicht abbrechen)
@@ -266,6 +280,15 @@ text = open(src, encoding="utf-8").read()
 # <div class="q"> wie bei pandoc: Inhalt weiter als Markdown lesen
 text = re.sub(r"<div(?![^>]*\bmarkdown=)", '<div markdown="1"', text)
 body = markdown.markdown(text, extensions=["tables", "fenced_code", "sane_lists", "md_in_html", "attr_list"])
+
+# Links auf lokale Dateien fuehren im PDF ins Leere: nur Linktext behalten
+def unlink(m):
+    href = html.unescape(m.group(1))
+    scheme = re.match(r"([A-Za-z][A-Za-z0-9+.-]*):", href)
+    if href.startswith("#") or (scheme and scheme.group(1).lower() != "file"):
+        return m.group(0)
+    return m.group(2)
+body = re.sub(r'<a\b[^>]*?\bhref="([^"]*)"[^>]*>(.*?)</a>', unlink, body, flags=re.S)
 style = "\n".join(open(c, encoding="utf-8").read() for c in css)
 with open(out, "w", encoding="utf-8") as f:
     f.write('<!DOCTYPE html>\n<html><head><meta charset="utf-8">'

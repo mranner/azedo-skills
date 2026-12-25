@@ -837,6 +837,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.80
+### 1.76.81
 
-- mainwp, md2pdf, php-formatting: Description gekürzt - Technik-Details und doppelter `/php-formatting`-Hinweis raus, die Nutzerformulierungen bleiben
+- md2pdf: Links auf lokale Dateien (relativ, absoluter Pfad, `file:`) erscheinen im PDF als Text statt als Link ins Leere - mit pandoc und Chrome zeigten sie auf das gelöschte temporäre Verzeichnis, mit python-markdown auf den Pfad der Quelle. Weblinks, `mailto:`, `tel:` und Anker bleiben Links

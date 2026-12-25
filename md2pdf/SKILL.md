@@ -69,6 +69,13 @@ es wird eine Warnung ausgegeben (kein Abbruch).
 - Mermaid-Bloecke (```mermaid) via `mmdc` als SVG gerendert (wenn installiert)
 - Plattformuebergreifender Font-Stack (macOS/Linux/BSD)
 
+Links auf lokale Dateien (relativ, absoluter Pfad, `file:`) erscheinen im PDF als
+normaler Text: anklickbar zeigten sie auf das temporäre Verzeichnis des Laufs bzw.
+auf den Pfad der Quelle und führten ins Leere. Links mit anderem Schema (`http(s):`,
+`mailto:`, `tel:`) und Anker im Dokument (`#…`) bleiben Links, Bilder sind nicht
+betroffen. Ein Verweis auf ein anderes Dokument nennt deshalb dessen Titel oder
+Dateinamen im Linktext, sonst bleibt im PDF nur ein Wort wie „hier“ stehen.
+
 ## Optionen
 
 | Option         | Beschreibung                                        |
