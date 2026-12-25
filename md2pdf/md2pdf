@@ -4,7 +4,7 @@
 # Pipeline: pandoc (sonst python-markdown) -> HTML (CSS + SVG inline)
 #           -> headless Chrome --print-to-pdf (sonst WeasyPrint)
 # Mermaid-Codebloecke (```mermaid) werden via mmdc zu SVG gerendert und eingebettet (optional, nur mit pandoc).
-# version 1.77.1
+# version 1.77.2
 #
 # Usage:  md2pdf <input.md> [output.pdf] [--css <file>] [--no-mermaid] [--compact-tables] [--engine auto|chrome|weasyprint]
 #         (ohne output.pdf -> gleicher Name/Ordner mit .pdf; ueberschreibt eine vorhandene .pdf)

@@ -3,6 +3,11 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.77.2
+
+- writing-for-agents: Kurzform `refactor` mit Ablauf in `references/refactor.md` - eine aufgeblähte `CLAUDE.md` oder Agenten-Projektdoku in fünf Schritten umbauen (Widersprüche, Kern, Auslagern an Wiki, `references/` oder Memory, Streichen, Vollständigkeitsprüfung). Frei bearbeitet nach `agent-md-refactor` (softaworks/agent-toolkit, MIT), Lizenzhinweis in `LICENSE` ergänzt
+- README: Plugin `agent-md-refactor@agent-toolkit` auf der Liste der abgeschalteten Plugins, ersetzt durch `/writing-for-agents refactor`
+
 ### 1.77.1
 
 - diagrams: Zeilenumbruch in Mermaid-Knoten einheitlich mit `<br/>`; die Aussage, `\n` breche nicht um, ist gestrichen - mit mmdc 11 bricht beides um

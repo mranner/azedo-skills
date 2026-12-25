@@ -72,9 +72,11 @@ Auf jedem Arbeitsrechner in `~/.claude/settings.json` gleich setzen:
   und `off` blenden den Skill auch für das Modell aus.
 - Plugin-Skills erfasst `skillOverrides` nicht; sie lassen sich nur als ganzes
   Plugin abschalten (`/plugin`). Abgeschaltet sind `hcloud@hcloud-skills`,
-  `document-skills@anthropic-agent-skills` und
-  `skill-creator@claude-plugins-official` - die beiden letzten doppeln
-  `anthropic-skills:*` aus dem claude.ai-Account-Sync.
+  `document-skills@anthropic-agent-skills`,
+  `skill-creator@claude-plugins-official` und
+  `agent-md-refactor@agent-toolkit` - die beiden mittleren doppeln
+  `anthropic-skills:*` aus dem claude.ai-Account-Sync, das letzte ersetzt
+  `/writing-for-agents refactor`.
 - Die offiziellen WordPress-Code-Skills (`wp-block-development` usw.) und
   `novamira` bleiben über `wp-azedo` erreichbar, der sie im Body namentlich
   weiterleitet. Die Description von `novamira` deckt jede WordPress-Aufgabe ab
@@ -793,10 +795,11 @@ Regeln für Texte, die ein Agent liest: Skills, CLAUDE.md, Memory-Einträge und 
 - Verbote nach Textart: Anweisungen positiv, FALSCH/RICHTIG-Paare für Fehlerbilder
 - Doppelung neben einem Pointer nur nach belegtem Versagen, mit Begründung an der Kopie
 - `references/skill-mechanik.md`: Aufruf durch Modell oder User, Router-Skills
+- `references/refactor.md`: Umbau einer aufgeblähten `CLAUDE.md` oder Agenten-Projektdoku in fünf Schritten (Widersprüche, Kern, Auslagern an Wiki/`references/`/Memory, Streichen, Vollständigkeitsprüfung); frei bearbeitet nach `agent-md-refactor` aus [softaworks/agent-toolkit](https://github.com/softaworks/agent-toolkit) (MIT) und ersetzt dieses Plugin
 
-**Lizenz:** MIT (c) 2026 Matt Pocock. Siehe `writing-for-agents/LICENSE`.
+**Lizenz:** MIT (c) 2026 Matt Pocock, für `references/refactor.md` zusätzlich MIT (c) 2026 Leonardo Flores. Siehe `writing-for-agents/LICENSE`.
 
-**Trigger:** beim Anlegen oder Ändern von Skills, CLAUDE.md, Memory und Wiki-Procedures, oder `/writing-for-agents`.
+**Trigger:** beim Anlegen oder Ändern von Skills, CLAUDE.md, Memory und Wiki-Procedures, oder `/writing-for-agents`; Umbau mit `/writing-for-agents refactor <pfad>`.
 
 ### retro
 
@@ -845,6 +848,7 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.77.1
+### 1.77.2
 
-- diagrams: Zeilenumbruch in Mermaid-Knoten einheitlich mit `<br/>`; die Aussage, `\n` breche nicht um, ist gestrichen - mit mmdc 11 bricht beides um
+- writing-for-agents: Kurzform `refactor` mit Ablauf in `references/refactor.md` - eine aufgeblähte `CLAUDE.md` oder Agenten-Projektdoku in fünf Schritten umbauen (Widersprüche, Kern, Auslagern an Wiki, `references/` oder Memory, Streichen, Vollständigkeitsprüfung). Frei bearbeitet nach `agent-md-refactor` (softaworks/agent-toolkit, MIT), Lizenzhinweis in `LICENSE` ergänzt
+- README: Plugin `agent-md-refactor@agent-toolkit` auf der Liste der abgeschalteten Plugins, ersetzt durch `/writing-for-agents refactor`

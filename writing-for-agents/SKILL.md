@@ -4,12 +4,15 @@ description: >
   Regeln für Texte, die ein Agent liest: Skills, CLAUDE.md, Memory und
   Wiki-Procedures. Nutze diesen Skill, wenn eines davon entsteht, geändert
   oder eine Änderung daran vorgeschlagen wird. Auch bei "der Skill greift
-  nicht", "die CLAUDE.md ist zu lang". Trigger: /writing-for-agents.
+  nicht", "die CLAUDE.md ist zu lang". Trigger: /writing-for-agents,
+  Umbau mit /writing-for-agents refactor.
 ---
 
 Referenz für jedes Dokument, das ein Agent liest. Ziel ist nicht dieselbe Ausgabe bei jedem Lauf, sondern derselbe **Weg**: Jede Regel unten ist ein Hebel gegen Varianz.
 
 Ist das Dokument ein Skill, zusätzlich [references/skill-mechanik.md](references/skill-mechanik.md) lesen: Aufruf durch Modell oder User, Aufteilen nach Aufruf, Router-Skills. Das Formale (Frontmatter-Notation, Lint, Release) steht in der `CLAUDE.md` des Repos azedo-skills.
+
+**Kurzform `refactor`:** `/writing-for-agents refactor <pfad>` baut eine aufgeblähte `CLAUDE.md` oder Agenten-Projektdoku nach den Regeln unten um. Ablauf mit Prüfung: [references/refactor.md](references/refactor.md). Auch, wenn bei „die CLAUDE.md ist zu lang" ein Umbau statt einzelner Kürzungen ansteht.
 
 ## Wo was liegt - und was es kostet
 
@@ -91,4 +94,6 @@ azedo-Anpassungen gegenüber dem Upstream:
 - Doppelung: Ausnahme nach belegtem Versagen des Pointers, mit Begründung an der Kopie
 - Abschnitt „Die zwei Lasten" in die Tabelle „Wo was liegt" überführt; die Merklast des Menschen steht in `references/skill-mechanik.md`
 
-Updates aus dem Upstream werden bei Bedarf **manuell** abgeglichen (kein Auto-Sync).
+Der Ablauf in `references/refactor.md` ist eine freie, an die azedo-Ablageorte angepasste Bearbeitung von `agent-md-refactor` aus [`softaworks/agent-toolkit`](https://github.com/softaworks/agent-toolkit), Stand Commit `3027f20f3181758385a1bb8c022d4041dfb4de84`. Lizenz: MIT © 2026 Leonardo Flores (siehe `LICENSE`). Übernommen sind die fünf Phasen und die Vollständigkeitsprüfung; die Zielorte (Wiki, `references/`, Memory statt `.claude/*.md`) und die Abschlusskriterien sind eigen.
+
+Updates aus beiden Upstreams werden bei Bedarf **manuell** abgeglichen (kein Auto-Sync).
