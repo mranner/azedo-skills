@@ -853,7 +853,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.77.5
+### 1.77.6
 
-- **md2pdf:** neue Option `--nowrap-first` bricht die erste Tabellenspalte nicht um, für kurze Kennungen in Spalte 1; kombinierbar mit `--compact-tables`. Default unverändert (`td { overflow-wrap: break-word; }`).
-- **diagrams:** Prüfen, Punkt 3 - beim Umbau je Gerät Rahmen, Raum und Blocktitel gegen eine zweite Quelle prüfen, nicht nur Knoten und Verbindungen zählen; Fertig-Kriterium angepasst.
+- **wiki:** `query` sucht per neuem `scripts/query-wiki.py` - Dateiliste mit rg, ohne rg mit grep; grep-BRE-Oder `a\|b` wird in Einzelbegriffe zerlegt. Optional `"search": "fts5"` in der `wiki-schema.json`: Treffer nach Relevanz (SQLite FTS5, BM25, Dateiname gewichtet) mit Auszug, Index unter `~/.cache/wiki-query/` baut sich bei Änderungen selbst neu, ohne Treffer oder ohne FTS5 Rückfall auf rg/grep. Nur Python-Standardbibliothek. Tests in `scripts/test-query-wiki.py`

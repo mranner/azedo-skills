@@ -164,8 +164,16 @@ Frage gegen das Wiki beantworten.
 ```
 
 Workflow:
-1. Begriffe der Frage greppen (Hostname, Dienst, Fehlermeldung):
-   `grep -rli '<begriff>' <WIKI_ROOT>/wiki/`. Den Index nur lesen, wenn die Frage einen
+1. Nach den Begriffen der Frage suchen (Hostname, Dienst, Fehlermeldung), Alternativen
+   als eigene Argumente:
+   `python3 "$SKILL_DIR/scripts/query-wiki.py" <WIKI_ROOT> '<begriff>' ['<alternative>' …]`.
+   Ohne Schalter kommt eine Dateiliste von rg (ohne rg: grep), jeder Begriff ein Regex.
+   Mit `"search": "fts5"` in der `wiki-schema.json` kommen die Treffer nach Relevanz
+   (BM25) mit Auszug, höchstens `--limit` (Default 10); die ersten lesen, nicht die
+   ganze Liste. Den Schalter setzen, wenn breite Begriffe regelmäßig mehr als 20
+   Dateien liefern - gemessen 2026-12 an einem Wiki mit rund 440 Seiten: dort stand
+   die gesuchte Seite bei FTS5 dreimal so oft unter den ersten 5. Der Index liegt
+   unter `~/.cache/wiki-query/` und baut sich selbst neu. Den Index nur lesen, wenn die Frage einen
    Überblick verlangt („welche Server hat Kunde X") oder grep nichts trifft: `index.md`,
    von den `index-*.md` nur die, die laut Kopf von `index.md` den gesuchten Typ führt
 2. Bei einer Frage nach Typ oder Kunde per Frontmatter-grep eingrenzen (z.B. `grep -r "type: server" wiki/` im Infra-Wiki bzw. `grep -r "type: concept" wiki/` in einem Projekt-Wiki)

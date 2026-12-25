@@ -92,10 +92,11 @@ ein Vorschlag, maßgeblich ist der Anlass laut Tabelle:
 | „trag ins Wiki ein, dass …" - der Auftrag nennt den Befund | `harvest` mit direktem Auftrag: der Auftrag ist die Freigabe, nach dem Aufnahmefilter schreiben, ohne Vorlage |
 | eine Datei oder Quelle wird übergeben | `ingest`, danach `compile` |
 
-`query` und `harvest` führt das Modell selbst aus, es gibt dafür **kein Script**: `query` greppt
-nach den Begriffen der Frage, liest den Index nur für den Überblick und folgt Backlinks; `harvest` sammelt Kandidaten,
-schickt sie durch den Aufnahmefilter und legt sie vor. Der Ablauf steht in
-`references/subcommands.md`. Scripts gibt es für `lint` und `audit` -
+`query` sucht per `python3 "$SKILL_DIR/scripts/query-wiki.py" <WIKI_ROOT> <begriff>…`
+(rg, sonst grep; mit `"search": "fts5"` in der `wiki-schema.json` nach Relevanz sortiert),
+liest den Index nur für den Überblick und folgt Backlinks. `harvest` führt das Modell
+ohne Script aus: Kandidaten sammeln, durch den Aufnahmefilter schicken, vorlegen. Der Ablauf steht in
+`references/subcommands.md`. Scripts gibt es außerdem für `lint` und `audit` -
 `python3 "$SKILL_DIR/scripts/lint-wiki.py" <WIKI_ROOT>` und
 `python3 "$SKILL_DIR/scripts/audit-wiki.py" <WIKI_ROOT>` - sowie für die
 Remote-Config (`scripts/wiki_remotes.py list` / `add`, siehe
