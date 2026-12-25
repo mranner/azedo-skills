@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.77.1
+
+- diagrams: Zeilenumbruch in Mermaid-Knoten einheitlich mit `<br/>`; die Aussage, `\n` breche nicht um, ist gestrichen - mit mmdc 11 bricht beides um
+
 ### 1.77.0
 
 - diagrams: neuer Skill für Diagramme als Text - Netzplan, Verkabelung und Topologie mit PlantUML (Vorlage `vorlage-topologie.puml`, Farben, Symbole, Kantenstil, Legende), Abläufe, Sequenzen und Datenbankschemas mit Mermaid. Stolperfallen: gleichnamige Rahmen ohne Kennung, `linetype ortho`, nwdiag nur in `@startnwdiag`, ein Gerät pro Zeile, fehlendes Graphviz endet mit Exit 0 und Fehlerbild im SVG (Ausweg `!pragma layout smetana`). Ersetzt das Plugin mermaid-diagrams

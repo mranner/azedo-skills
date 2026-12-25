@@ -81,7 +81,7 @@ Layout-Engine nehmen, als zweite Zeile der Datei: `!pragma layout smetana`.
   flowchart TD
   ```
 
-- Zeilenumbruch in einem Knoten mit `<br/>`, nicht mit `\n`.
+- Zeilenumbruch in einem Knoten einheitlich mit `<br/>`.
 - Export: `mmdc -i <datei>.mmd -o <datei>.svg`. In Markdown, das über `md2pdf`
   zum PDF wird, rendert der Skill ```` ```mermaid ````-Blöcke selbst.
 
