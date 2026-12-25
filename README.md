@@ -398,6 +398,14 @@ Rendert Markdown zu einem "schönen" PDF (Typora-naher Look). Pipeline: `pandoc`
 
 **Trigger:** `/md2pdf` oder natürliche Sprache wie "mach ein PDF draus", "Markdown zu PDF", "Doku als PDF exportieren".
 
+### diagrams
+
+Diagramme als Text: Netzplan, Verkabelung und Topologie mit PlantUML (Deployment-Diagramm, nwdiag für VLAN- und IP-Pläne), Abläufe, Sequenzen und Datenbankschemas mit Mermaid. Bringt eine Vorlage `vorlage-topologie.puml` mit festen Farben, Symbolen, Kantenstil (gestrichelt nur für Funk) und Legende sowie die Stolperfallen beim Rendern. Ersetzt das Plugin `mermaid-diagrams`.
+
+**Voraussetzungen:** `plantuml` (Java; für Deployment-Diagramme Graphviz oder `!pragma layout smetana`), für Mermaid `mmdc` (`@mermaid-js/mermaid-cli`)
+
+**Trigger:** `/diagrams` oder natürliche Sprache wie "zeichne den Netzplan", "mach ein Ablaufdiagramm".
+
 ### lit
 
 Die Gegenrichtung zu `md2pdf`: wandelt Dokumente über das CLI [liteparse](https://github.com/run-llama/liteparse) (Rust, Apache-2.0) nach Markdown, Text oder JSON. PDFs und Bilder direkt, Office-Formate über LibreOffice. Lokal, ohne Cloud, ohne ML-Modelle, Tesseract-OCR einkompiliert — ein PDF mit intaktem Textlayer dauert Millisekunden.
@@ -837,6 +845,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.76.81
+### 1.77.0
 
-- md2pdf: Links auf lokale Dateien (relativ, absoluter Pfad, `file:`) erscheinen im PDF als Text statt als Link ins Leere - mit pandoc und Chrome zeigten sie auf das gelöschte temporäre Verzeichnis, mit python-markdown auf den Pfad der Quelle. Weblinks, `mailto:`, `tel:` und Anker bleiben Links
+- diagrams: neuer Skill für Diagramme als Text - Netzplan, Verkabelung und Topologie mit PlantUML (Vorlage `vorlage-topologie.puml`, Farben, Symbole, Kantenstil, Legende), Abläufe, Sequenzen und Datenbankschemas mit Mermaid. Stolperfallen: gleichnamige Rahmen ohne Kennung, `linetype ortho`, nwdiag nur in `@startnwdiag`, ein Gerät pro Zeile, fehlendes Graphviz endet mit Exit 0 und Fehlerbild im SVG (Ausweg `!pragma layout smetana`). Ersetzt das Plugin mermaid-diagrams

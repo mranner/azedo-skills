@@ -1,0 +1,52 @@
+@startuml
+' SVG daneben mit plantuml -tsvg neu erzeugen
+title Beispielnetz – Topologie\n<size:11>Stand TT.MM.JJJJ</size>
+top to bottom direction
+skinparam shadowing false
+skinparam defaultTextAlignment center
+skinparam nodesep 35
+skinparam ranksep 45
+skinparam rectangle {
+  BackgroundColor #E8F4FB
+  BorderColor #29A9E1
+}
+
+rectangle "<&globe> **Internet**" as INET #FFF3E0;line:E08020
+rectangle "<&globe> **Provider**\n192.0.2.0/28" as ISP #FFF3E0;line:E08020
+rectangle "<&cloud> **web1**\nWebserver, extern\n198.51.100.10" as WEB #FFF3E0;line:E08020
+
+frame "Serverraum" as SR {
+  rectangle "<&shield> **fw1**\nPrimary" as FW1 #E8F0FF;line:3366CC
+  rectangle "<&shield> **fw2**\nStandby" as FW2 #E8F0FF;line:3366CC
+  rectangle "<&grid-three-up> **core1**\nCore" as CORE1
+  rectangle "<&grid-three-up> **core2**\nCore (redundant)" as CORE2
+}
+
+frame "Gebäude A" as GA {
+  rectangle "<&grid-three-up> **EG**\nsw-eg" as EG
+  rectangle "<&grid-three-up> **1. OG**\nsw-og" as OG
+}
+
+rectangle "<&wifi> **Außenstelle 1**\n10.0.10.0/24" as AS1
+rectangle "<&wifi> **Außenstelle 2**\n10.0.20.0/24" as AS2
+
+INET -- ISP
+INET -right-> WEB : HTTPS
+ISP -- FW1
+ISP -- FW2
+FW1 -- CORE1
+FW2 -- CORE2
+CORE1 =right= CORE2
+CORE1 -- EG
+EG -- OG
+
+OG .. AS1 : Funk
+OG .. AS2 : Funk
+
+legend right
+  durchgezogen = Glasfaser/Kupfer
+  gestrichelt = Funkstrecke
+  Pfeil = Zugriff über das Internet
+  blau umrandet = Firewall, orange = extern
+endlegend
+@enduml
