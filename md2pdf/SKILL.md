@@ -26,7 +26,7 @@ Die Ausgabezeile nennt die verwendete Engine, z.B.
 `PDF: doc.pdf (WeasyPrint, python-markdown)`. Auf
 Servern ohne Chrome und pandoc laeuft so WeasyPrint mit python-markdown.
 
-**Aufruf:** `"$SKILL_DIR/md2pdf" <input.md> [output.pdf] [--css <file>] [--no-mermaid] [--compact-tables] [--engine auto|chrome|weasyprint]`
+**Aufruf:** `"$SKILL_DIR/md2pdf" <input.md> [output.pdf] [--css <file>] [--no-mermaid] [--compact-tables] [--nowrap-first] [--engine auto|chrome|weasyprint]`
 
 `$SKILL_DIR` ist das Base Directory dieses Skills (dort wo diese SKILL.md liegt).
 
@@ -84,11 +84,16 @@ Dateinamen im Linktext, sonst bleibt im PDF nur ein Wort wie „hier“ stehen.
 | `--no-mermaid` | Mermaid-Rendering ausschalten (Bloecke als Code)    |
 | `--engine <e>` | `auto` (Default: Chrome, sonst WeasyPrint), `chrome` oder `weasyprint` erzwingen |
 | `--compact-tables` | Tabellen mit 9.5pt-Schrift und engerem Padding, fuer breite Tabellen; wirkt auch zusammen mit `--css` |
+| `--nowrap-first` | Erste Tabellenspalte nicht umbrechen, für kurze Kennungen (Gerät, Raum, Port); kombinierbar mit `--compact-tables` und `--css` |
 
 Tabellenzellen brechen um (`td { overflow-wrap: break-word; }` im eingebauten CSS),
 breite Tabellen bleiben so innerhalb der Seite. Die Spaltenbreite steuert bei pandoc
 die Strichzahl je Spalte in der Trennzeile (`|------|--|`); `--compact-tables`
 verkleinert nur die Schrift.
+
+`--nowrap-first` nur bei kurzem Text in Spalte 1: steht dort ein langer Text, wird
+die Tabelle breiter als die Seite und rechts abgeschnitten - deshalb ist das kein
+Default mehr.
 
 ## Seitenumbrüche steuern
 

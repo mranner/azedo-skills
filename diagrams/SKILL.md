@@ -93,7 +93,11 @@ Layout-Engine nehmen, als zweite Zeile der Datei: `!pragma layout smetana`.
    und lesen. Geprüft wird: keine überlappenden Kanten oder Beschriftungen,
    Farben und Kantenstil nach den Regeln oben, Legende vorhanden.
 3. Beim Umbau eines bestehenden Diagramms Knoten und Verbindungen zählen und mit
-   der alten Fassung vergleichen - eine fehlende fällt im Bild nicht auf.
+   der alten Fassung vergleichen - eine fehlende fällt im Bild nicht auf. Dazu je
+   Gerät Rahmen (Rack), Raum und Blocktitel gegen eine zweite Quelle prüfen (Wiki,
+   Live-System, Original-Plan): Fehler der alten Fassung übernimmt der Umbau
+   sonst mit, und die Zählung stimmt trotzdem.
 
 Fertig, wenn jedes geänderte Diagramm rendert, als Bild geprüft ist, das SVG neben
-der Quelle liegt und beim Umbau die Zahl der Verbindungen stimmt.
+der Quelle liegt und beim Umbau die Zahl der Verbindungen stimmt sowie Rahmen, Raum
+und Blocktitel jedes Geräts mit der zweiten Quelle übereinstimmen.

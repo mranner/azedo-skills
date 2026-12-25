@@ -3,6 +3,11 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.77.5
+
+- **md2pdf:** neue Option `--nowrap-first` bricht die erste Tabellenspalte nicht um, für kurze Kennungen in Spalte 1; kombinierbar mit `--compact-tables`. Default unverändert (`td { overflow-wrap: break-word; }`).
+- **diagrams:** Prüfen, Punkt 3 - beim Umbau je Gerät Rahmen, Raum und Blocktitel gegen eine zweite Quelle prüfen, nicht nur Knoten und Verbindungen zählen; Fertig-Kriterium angepasst.
+
 ### 1.77.4
 
 - README: skillOverrides - auf FreeBSD-Servern `docs`, `pdf` und `pptx` zusätzlich `name-only`; `docx` und `xlsx` bleiben mit Beschreibung

@@ -4,9 +4,9 @@
 # Pipeline: pandoc (sonst python-markdown) -> HTML (CSS + SVG inline)
 #           -> headless Chrome --print-to-pdf (sonst WeasyPrint)
 # Mermaid-Codebloecke (```mermaid) werden via mmdc zu SVG gerendert und eingebettet (optional, nur mit pandoc).
-# version 1.77.4
+# version 1.77.5
 #
-# Usage:  md2pdf <input.md> [output.pdf] [--css <file>] [--no-mermaid] [--compact-tables] [--engine auto|chrome|weasyprint]
+# Usage:  md2pdf <input.md> [output.pdf] [--css <file>] [--no-mermaid] [--compact-tables] [--nowrap-first] [--engine auto|chrome|weasyprint]
 #         (ohne output.pdf -> gleicher Name/Ordner mit .pdf; ueberschreibt eine vorhandene .pdf)
 #
 # Cross-Platform: macOS, Linux, FreeBSD. Chrome/Chromium wird je OS gesucht,
@@ -20,8 +20,9 @@ OUT=""
 CSS_OVERRIDE=""
 USE_MERMAID=1
 COMPACT_TABLES=0
+NOWRAP_FIRST=0
 ENGINE="${MD2PDF_ENGINE:-auto}"
-USAGE="Usage: md2pdf <input.md> [output.pdf] [--css <file>] [--no-mermaid] [--compact-tables] [--engine auto|chrome|weasyprint]"
+USAGE="Usage: md2pdf <input.md> [output.pdf] [--css <file>] [--no-mermaid] [--compact-tables] [--nowrap-first] [--engine auto|chrome|weasyprint]"
 
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -33,6 +34,8 @@ while [[ $# -gt 0 ]]; do
       USE_MERMAID=0; shift ;;
     --compact-tables)
       COMPACT_TABLES=1; shift ;;
+    --nowrap-first)
+      NOWRAP_FIRST=1; shift ;;
     -h|--help)
       echo "$USAGE"; exit 0 ;;
     -*)
@@ -192,6 +195,12 @@ table { font-size: 9.5pt; }
 th,td { padding: 3px 8px; }
 CSS
   CSS_ARGS+=(--css "$TMP/compact.css")
+fi
+
+# Kurze Kennungen in Spalte 1 nicht umbrechen
+if [[ "$NOWRAP_FIRST" -eq 1 ]]; then
+  echo 'td:first-child { white-space: nowrap; }' > "$TMP/nowrap.css"
+  CSS_ARGS+=(--css "$TMP/nowrap.css")
 fi
 
 # --- Lua-Filter: Links auf lokale Dateien fuehren im PDF ins Leere, nur Linktext behalten ---
