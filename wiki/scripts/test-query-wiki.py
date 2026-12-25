@@ -4,7 +4,7 @@
 
 """
 test-query-wiki.py — Testfälle für query-wiki.py: rg-Suche, grep ohne rg im
-PATH, FTS5-Ranking, Neuaufbau des Index nach Änderung und Löschung, Rückfall
+PATH, FTS5-Ranking, exakter Slug zuerst, Neuaufbau des Index nach Änderung und Löschung, Rückfall
 von FTS5 auf rg bei Regex-Begriffen, weitere entity_dirs.
 
 Baut ein Wegwerf-Wiki und ein Wegwerf-Home (für ~/.cache/wiki-query/).
@@ -62,6 +62,9 @@ def main():
     write(wiki / "wiki/services/postfix-relay.md", "# Postfix-Relay\n\npostfix leitet weiter.\n")
     write(wiki / "wiki/procedures/lang.md", "# Lange Seite\n\n" + "Fülltext ohne Bezug. " * 300 + "postfix\n")
     write(wiki / "wiki/procedures/version.md", "# Version\n\nStand x5y, Überwachung aktiv.\n")
+    write(wiki / "wiki/services/mail-example-org.md", "# mail.example.org\n\n" + "Lange Beschreibung. " * 400 + "\n")
+    for i in range(3):
+        write(wiki / ("wiki/procedures/kurz-%d.md" % i), "# Kurz\n\nmail.example.org, mail.example.org\n")
     write(wiki / "text/baustein.md", "# Baustein\n\nkerio im Textbaustein.\n")
     write(wiki / "index.md", "# Index\n\npostfix kerio\n")
 
@@ -92,6 +95,9 @@ def main():
     check("fts5 lange Seite hinten", ranked[-1:] == ["wiki/procedures/lang.md"], ranked)
     code, out, _ = run(wiki, "zabbix|relay")
     check("fts5 ERE-Oder", any("postfix-relay.md" in x for x in out), out)
+    code, out, _ = run(wiki, "mail.example.org")
+    ranked = [x.split()[1] for x in out if x[:2].strip().isdigit()]
+    check("exakter Slug zuerst", ranked[:1] == ["wiki/services/mail-example-org.md"], ranked)
     code, out, _ = run(wiki, "kerio")
     check("entity_dirs durchsucht", any("text/baustein.md" in x for x in out), out)
     code, out, _ = run(wiki, "Uberwachung")

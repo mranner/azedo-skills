@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.77.7
+
+- **wiki:** `query-wiki.py` mit FTS5 - eine Seite, deren Dateiname einem Suchbegriff entspricht (`mail.example.org` → `mail-example-org.md`), steht immer auf Rang 1; vorher drängten kürzere, darauf verlinkende Seiten sie wegen der Längenabwertung von BM25 nach hinten
+
 ### 1.77.6
 
 - **wiki:** `query` sucht per neuem `scripts/query-wiki.py` - Dateiliste mit rg, ohne rg mit grep; grep-BRE-Oder `a\|b` wird in Einzelbegriffe zerlegt. Optional `"search": "fts5"` in der `wiki-schema.json`: Treffer nach Relevanz (SQLite FTS5, BM25, Dateiname gewichtet) mit Auszug, Index unter `~/.cache/wiki-query/` baut sich bei Änderungen selbst neu, ohne Treffer oder ohne FTS5 Rückfall auf rg/grep. Nur Python-Standardbibliothek. Tests in `scripts/test-query-wiki.py`

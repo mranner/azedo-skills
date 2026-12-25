@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 # stdlib only, no pip dependencies
-# version 1.77.6
+# version 1.77.7
 
 """
 query-wiki.py — Suche über die Entities eines Wikis, Schritt 1 von `query`.
@@ -9,7 +9,8 @@ query-wiki.py — Suche über die Entities eines Wikis, Schritt 1 von `query`.
 Standard: Dateiliste per ripgrep (`rg -l -i`), ohne rg per `grep -rliE`.
 Steht in wiki-schema.json "search": "fts5", sortiert ein SQLite-FTS5-Index
 die Treffer nach BM25 (Dateiname zählt fünffach) und zeigt je Treffer einen
-Auszug. Der Index liegt unter ~/.cache/wiki-query/ und wird neu gebaut,
+Auszug; eine Seite, deren Dateiname einem Begriff entspricht (mail.example.org
+→ mail-example-org.md), steht immer vorn. Der Index liegt unter ~/.cache/wiki-query/ und wird neu gebaut,
 sobald eine Datei oder ein Verzeichnis neuer ist als er. Findet FTS5 nichts
 oder fehlt es in der SQLite des Systems, sucht das Script per rg/grep.
 
@@ -92,23 +93,26 @@ def open_index(root, dirs):
     return con
 
 
-def fts_query(terms):
-    parts = []
+def term_words(terms):
     for t in (x for t in terms for x in t.split("|")):
         words = [w for w in re.split(r"\W+", re.sub(r"\\[bBdswDSW]", " ", t)) if w]
         if words:
-            parts.append('"%s"' % " ".join(words))
-    return " OR ".join(parts)
+            yield words
 
 
 def fts_search(root, dirs, terms, limit):
-    q = fts_query(terms)
-    if not q:
+    words = list(term_words(terms))
+    if not words:
         return None
+    q = " OR ".join('"%s"' % " ".join(w) for w in words)
+    slugs = {"-".join(w).lower() for w in words}
     con = open_index(root, dirs)
+    exact = [p for (p,) in con.execute("select path from w") if Path(p).stem in slugs]
     total = con.execute("select count(*) from w where w match ?", (q,)).fetchone()[0]
+    # Seite, deren Dateiname dem Begriff entspricht, zuerst
     rows = con.execute("select path, snippet(w, 2, '»', '«', '…', 12) from w where w match ? "
-                       "order by bm25(w, 0.0, 5.0, 1.0) limit ?", (q, limit)).fetchall()
+                       "order by path in (%s) desc, bm25(w, 0.0, 5.0, 1.0) limit ?" % ",".join("?" * len(exact)),
+                       [q] + exact + [limit]).fetchall()
     return total, rows
 
 
