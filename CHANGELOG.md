@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.77.4
+
+- README: skillOverrides - auf FreeBSD-Servern `docs`, `pdf` und `pptx` zusätzlich `name-only`; `docx` und `xlsx` bleiben mit Beschreibung
+
 ### 1.77.3
 
 - README: `agent-md-refactor` und `mermaid-diagrams` aus dem Marketplace `agent-toolkit` sind zum Entfernen statt Abschalten vermerkt, mit den Befehlen für Plugin und Marketplace; ersetzt durch `/writing-for-agents refactor` bzw. `diagrams`

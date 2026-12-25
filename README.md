@@ -81,7 +81,9 @@ Auf jedem Arbeitsrechner in `~/.claude/settings.json` gleich setzen:
   und konkurriert sonst mit `wp-cli` und `wp-rest`.
 - Auf FreeBSD-Servern (ohne Desktop, Desktop-App und Chrome) zusätzlich
   `"built-in-browser"`, `"chrome-browser"`, `"claude-in-chrome"` und
-  `"computer-use"` auf `"off"`.
+  `"computer-use"` auf `"off"`, dazu `"docs"`, `"pdf"` und `"pptx"` auf
+  `"name-only"`: PDFs erzeugt dort `md2pdf`, Präsentationen kommen kaum vor.
+  `docx` und `xlsx` bleiben mit Beschreibung.
 - Host-eigene Skills außerhalb dieses Repos zusätzlich eintragen, am Mac
   `"whatsapp-desktop": "name-only"`.
 - Fremde Skills, die ein azedo-Skill ersetzt, entfernen statt nur abschalten -
@@ -851,6 +853,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.77.3
+### 1.77.4
 
-- README: `agent-md-refactor` und `mermaid-diagrams` aus dem Marketplace `agent-toolkit` sind zum Entfernen statt Abschalten vermerkt, mit den Befehlen für Plugin und Marketplace; ersetzt durch `/writing-for-agents refactor` bzw. `diagrams`
+- README: skillOverrides - auf FreeBSD-Servern `docs`, `pdf` und `pptx` zusätzlich `name-only`; `docx` und `xlsx` bleiben mit Beschreibung
