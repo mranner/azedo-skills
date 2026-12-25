@@ -72,11 +72,9 @@ Auf jedem Arbeitsrechner in `~/.claude/settings.json` gleich setzen:
   und `off` blenden den Skill auch für das Modell aus.
 - Plugin-Skills erfasst `skillOverrides` nicht; sie lassen sich nur als ganzes
   Plugin abschalten (`/plugin`). Abgeschaltet sind `hcloud@hcloud-skills`,
-  `document-skills@anthropic-agent-skills`,
-  `skill-creator@claude-plugins-official` und
-  `agent-md-refactor@agent-toolkit` - die beiden mittleren doppeln
-  `anthropic-skills:*` aus dem claude.ai-Account-Sync, das letzte ersetzt
-  `/writing-for-agents refactor`.
+  `document-skills@anthropic-agent-skills` und
+  `skill-creator@claude-plugins-official` - die beiden letzten doppeln
+  `anthropic-skills:*` aus dem claude.ai-Account-Sync.
 - Die offiziellen WordPress-Code-Skills (`wp-block-development` usw.) und
   `novamira` bleiben über `wp-azedo` erreichbar, der sie im Body namentlich
   weiterleitet. Die Description von `novamira` deckt jede WordPress-Aufgabe ab
@@ -89,6 +87,11 @@ Auf jedem Arbeitsrechner in `~/.claude/settings.json` gleich setzen:
 - Fremde Skills, die ein azedo-Skill ersetzt, entfernen statt nur abschalten -
   am Mac lag noch `wordpress-pro` neben `wp-azedo`. Die offiziellen
   WordPress-Skills gehören auf jeden Host, siehe [wp-azedo](#wp-azedo).
+  Aus dem Marketplace `agent-toolkit` ersetzt `/writing-for-agents refactor`
+  das Plugin `agent-md-refactor`, `diagrams` das Plugin `mermaid-diagrams`.
+  Entfernen mit `claude plugin uninstall <plugin>@agent-toolkit`, danach
+  `claude plugin marketplace remove agent-toolkit`, sobald `claude plugin list`
+  kein Plugin daraus mehr zeigt.
 - Die Skills aus dem claude.ai-Account-Sync erfasst `skillOverrides`, Schlüssel ist
   der kurze Name (`morning`, nicht `anthropic-skills:morning`). Die Änderung
   greift ohne Neustart.
@@ -848,7 +851,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.77.2
+### 1.77.3
 
-- writing-for-agents: Kurzform `refactor` mit Ablauf in `references/refactor.md` - eine aufgeblähte `CLAUDE.md` oder Agenten-Projektdoku in fünf Schritten umbauen (Widersprüche, Kern, Auslagern an Wiki, `references/` oder Memory, Streichen, Vollständigkeitsprüfung). Frei bearbeitet nach `agent-md-refactor` (softaworks/agent-toolkit, MIT), Lizenzhinweis in `LICENSE` ergänzt
-- README: Plugin `agent-md-refactor@agent-toolkit` auf der Liste der abgeschalteten Plugins, ersetzt durch `/writing-for-agents refactor`
+- README: `agent-md-refactor` und `mermaid-diagrams` aus dem Marketplace `agent-toolkit` sind zum Entfernen statt Abschalten vermerkt, mit den Befehlen für Plugin und Marketplace; ersetzt durch `/writing-for-agents refactor` bzw. `diagrams`

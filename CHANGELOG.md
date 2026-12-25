@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.77.3
+
+- README: `agent-md-refactor` und `mermaid-diagrams` aus dem Marketplace `agent-toolkit` sind zum Entfernen statt Abschalten vermerkt, mit den Befehlen für Plugin und Marketplace; ersetzt durch `/writing-for-agents refactor` bzw. `diagrams`
+
 ### 1.77.2
 
 - writing-for-agents: Kurzform `refactor` mit Ablauf in `references/refactor.md` - eine aufgeblähte `CLAUDE.md` oder Agenten-Projektdoku in fünf Schritten umbauen (Widersprüche, Kern, Auslagern an Wiki, `references/` oder Memory, Streichen, Vollständigkeitsprüfung). Frei bearbeitet nach `agent-md-refactor` (softaworks/agent-toolkit, MIT), Lizenzhinweis in `LICENSE` ergänzt
