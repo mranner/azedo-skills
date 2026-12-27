@@ -853,7 +853,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.78.2
+### 1.78.3
 
-- **kanboard:** `patch-description`/`patch-handoff` mit `--old-file` ignorieren einen abschließenden Zeilenumbruch der Dateien, wenn der Text sonst nicht gefunden wird (Hinweis auf stderr) - `printf '%s\n'` und Editoren hängen ihn an, eine Stelle mitten in der Zeile hat ihn nicht
-- **skills-review-guard:** Die Meldung sagt, dass der blockierte Befehl gar nicht lief und vollständig zu wiederholen ist, samt `git add` davor
+- **kanboard:** `add-comment` mit `--text`/`--file` bei den häufigsten Aufrufen - ohne die Zeile wurde `--content` geraten

@@ -61,6 +61,9 @@ python3 "$SKILL_DIR/kanboard" get-task <task_id>
 # Task erledigen -- Spalte wechseln, NICHT close-task (siehe Sicherheitsregeln)
 python3 "$SKILL_DIR/kanboard" move-task <task_id> --column erledigt
 
+# Kommentar anlegen
+python3 "$SKILL_DIR/kanboard" add-comment <task_id> (--text "..." | --file <pfad>)
+
 # Abschnitt in Beschreibung bzw. Handoff ersetzen -- patchen statt komplett neu setzen
 # (alter Text muss genau einmal vorkommen; mehrere Stellen in einem Aufruf per
 # --edits-file mit JSON-Liste [{"old": ..., "new": ...}], scheitert eine, bleibt alles)

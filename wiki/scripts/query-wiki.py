@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 # stdlib only, no pip dependencies
-# version 1.78.2
+# version 1.78.3
 
 """
 query-wiki.py — Suche über die Entities eines Wikis, Schritt 1 von `query`.

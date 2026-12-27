@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.78.3
+
+- **kanboard:** `add-comment` mit `--text`/`--file` bei den häufigsten Aufrufen - ohne die Zeile wurde `--content` geraten
+
 ### 1.78.2
 
 - **kanboard:** `patch-description`/`patch-handoff` mit `--old-file` ignorieren einen abschließenden Zeilenumbruch der Dateien, wenn der Text sonst nicht gefunden wird (Hinweis auf stderr) - `printf '%s\n'` und Editoren hängen ihn an, eine Stelle mitten in der Zeile hat ihn nicht
