@@ -2,16 +2,17 @@
 name: kimai
 description: >
   Verwaltet die Kimai-Zeiterfassung: Timesheets, Projekte, Kunden, Aktivitäten,
-  Tags und Teams. Wird verwendet, wenn der User Zeiten erfassen, Stunden
-  auswerten, Projekte oder Kunden anlegen oder ändern will, etwa bei
-  "trag die Stunden ein", "wie viele Stunden diese Woche", "Zeitauswertung",
-  "welche Stunden sind noch nicht verrechnet".
+  Tags und Teams, dazu Kundenverträge und Lizenzen. Wird verwendet, wenn der User
+  Zeiten erfassen, Stunden auswerten, Projekte oder Kunden anlegen oder ändern
+  will, etwa bei "trag die Stunden ein", "wie viele Stunden diese Woche",
+  "Zeitauswertung", "welche Stunden sind noch nicht verrechnet". Auch bei
+  "welche Verträge sind fällig".
   Trigger: /kimai.
 ---
 
 # kimai -- Kimai Zeiterfassung
 
-Zeiterfassung, Projekte, Kunden, Aktivitäten, Tags und Teams werden über das gebündelte Script `kimai` (Python >=3.9, nur Stdlib, im Skill-Verzeichnis) verwaltet.
+Zeiterfassung, Projekte, Kunden, Aktivitäten, Tags, Teams sowie Verträge und Lizenzen werden über das gebündelte Script `kimai` (Python >=3.9, nur Stdlib, im Skill-Verzeichnis) verwaltet.
 
 **Aufruf:** `python3 "$SKILL_DIR/kimai" <subcommand> [options]`
 
@@ -116,7 +117,7 @@ entfällt der Overlap-Guard; das Viertelstunden-Raster gilt weiterhin.
 
 ## Subcommands
 
-Das Script deckt Timesheets, Stammdaten und den Stunden-Import ab. Die vollständige
+Das Script deckt Timesheets, Stammdaten, Verträge und den Stunden-Import ab. Die vollständige
 Befehlsreferenz liegt daneben und wird bei Bedarf gelesen:
 
 | Datei | Inhalt |
@@ -124,6 +125,7 @@ Befehlsreferenz liegt daneben und wird bei Bedarf gelesen:
 | `references/timesheets.md` | Einträge auflisten, anzeigen, anlegen, ändern, löschen; Timer starten, stoppen, neustarten, duplizieren; als exportiert markieren; offene (nicht exportierte) Stunden seit einem Stichtag (`open-hours`) |
 | `references/stammdaten.md` | Projekte, Aktivitäten, Kunden, Benutzer, Tags, Teams; Stundensätze (Rates) an Aktivität, Projekt und Kunde |
 | `references/import-hours.md` | Externe Stunden aus JSON auf Werktage verteilen (`import-hours`) |
+| `references/vertraege.md` | Kundenverträge und Lizenzen: fällige Verträge abfragen, Rechnungsdatum eintragen, Lizenzen zuordnen; braucht das Plugin `mranner/kimai-contracts` |
 
 `python3 "$SKILL_DIR/kimai" <subcommand> --help` listet die Optionen eines Subcommands
 direkt aus dem Script — schneller als Nachschlagen, und nie veraltet.

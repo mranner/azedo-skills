@@ -2,7 +2,7 @@
 
 # Kimai REST API helper
 # stdlib only, no pip dependencies
-# version 1.77.7
+# version 1.78.0
 
 import argparse
 import json
@@ -10,8 +10,9 @@ import math
 import os
 import re
 import sys
-import urllib.request
 import urllib.error
+import urllib.parse
+import urllib.request
 from datetime import date, datetime, timedelta
 
 def _env_has_kimai(path):
@@ -82,7 +83,7 @@ def api_call(method, path, data=None, params=None, headers=None):
     url = f"{config['KIMAI_HOST']}/api/{path.lstrip('/')}"
 
     if params:
-        qs = "&".join(f"{k}={v}" for k, v in params.items() if v is not None)
+        qs = urllib.parse.urlencode({k: v for k, v in params.items() if v is not None})
         if qs:
             url += f"?{qs}"
 
@@ -866,6 +867,127 @@ def cmd_update_team(args):
 def cmd_delete_team(args):
     api_call("DELETE", f"teams/{args.team_id}")
     output({"success": True, "deleted_id": int(args.team_id)})
+
+
+# ── Contracts & Licenses (plugin mranner/kimai-contracts) ────────────────
+
+CONTRACT_FIELDS = [
+    # (argparse dest, API field, type)
+    ("customer", "customer", int),
+    ("customer_name", "customerName", str),
+    ("name", "name", str),
+    ("comment", "comment", str),
+    ("start", "start", str),
+    ("end", "end", str),
+    ("price", "price", float),
+    ("term_months", "termMonths", int),
+    ("last_invoice_date", "lastInvoiceDate", str),
+    ("license", "license", int),
+]
+
+LICENSE_FIELDS = [
+    ("name", "name", str),
+    ("vendor", "vendor", str),
+    ("purchase_price", "purchasePrice", float),
+    ("currency", "currency", str),
+    ("term_months", "termMonths", int),
+    ("renewal_date", "renewalDate", str),
+    ("cancelled_date", "cancelledDate", str),
+]
+
+
+def _plugin_data(args, fields, flags=()):
+    """Only the given options; an empty value clears the field (null), 0/1 flags become JSON booleans"""
+    data = {}
+    for dest, key, typ in fields:
+        value = getattr(args, dest)
+        if value is None:
+            continue
+        data[key] = None if value == "" else typ(value)
+    for dest, key in flags:
+        value = getattr(args, dest)
+        if value is not None:
+            # JSON false, not 0: the API counts 0 as yes
+            data[key] = value == "1"
+    return data
+
+
+CONTRACT_FLAGS = [("visible", "visible"), ("invoice_by_email", "invoiceByEmail")]
+
+
+def cmd_list_contracts(args):
+    params = {
+        "visible": args.visible,
+        "customer": args.customer,
+        "license": args.license,
+        "term_months": args.term_months,
+        "due_until": args.due_until,
+        "external_id": args.external_id,
+        "term": args.search,
+        "orderBy": args.order_by,
+        "order": args.order,
+    }
+    output(api_call("GET", "contracts", params=params))
+
+
+def cmd_get_contract(args):
+    output(api_call("GET", f"contracts/{args.contract_id}"))
+
+
+def cmd_create_contract(args):
+    if not args.customer and not args.customer_name:
+        print("Error: --customer or --customer-name is required", file=sys.stderr)
+        sys.exit(1)
+    data = _plugin_data(args, CONTRACT_FIELDS, CONTRACT_FLAGS)
+    if args.allow_duplicate:
+        data["allowDuplicate"] = True
+    output(api_call("POST", "contracts", data=data))
+
+
+def cmd_update_contract(args):
+    data = _plugin_data(args, CONTRACT_FIELDS, CONTRACT_FLAGS)
+    if args.allow_duplicate:
+        data["allowDuplicate"] = True
+    if not data:
+        print("Error: nothing to update", file=sys.stderr)
+        sys.exit(1)
+    results = []
+    for contract_id in args.contract_ids:
+        results.append(api_call("PATCH", f"contracts/{contract_id}", data=data))
+        # visible progress: an API error stops the loop, earlier IDs are already updated
+        print(f"updated contract {contract_id}", file=sys.stderr)
+    output(results[0] if len(results) == 1 else results)
+
+
+def cmd_delete_contract(args):
+    api_call("DELETE", f"contracts/{args.contract_id}")
+    output({"success": True, "deleted_id": int(args.contract_id)})
+
+
+def cmd_list_licenses(args):
+    params = {"term": args.search, "orderBy": args.order_by, "order": args.order}
+    output(api_call("GET", "contracts/licenses", params=params))
+
+
+def cmd_get_license(args):
+    output(api_call("GET", f"contracts/licenses/{args.license_id}"))
+
+
+def cmd_create_license(args):
+    output(api_call("POST", "contracts/licenses", data=_plugin_data(args, LICENSE_FIELDS)))
+
+
+def cmd_update_license(args):
+    data = _plugin_data(args, LICENSE_FIELDS)
+    if not data:
+        print("Error: nothing to update", file=sys.stderr)
+        sys.exit(1)
+    output(api_call("PATCH", f"contracts/licenses/{args.license_id}", data=data))
+
+
+def cmd_delete_license(args):
+    api_call("DELETE", f"contracts/licenses/{args.license_id}")
+    output({"success": True, "deleted_id": int(args.license_id)})
 
 
 # ── Version & Ping ────────────────────────────────────────────────────────
@@ -1663,6 +1785,88 @@ def main():
     p = sub.add_parser("delete-team")
     p.add_argument("team_id")
     p.set_defaults(func=cmd_delete_team)
+
+    # ── contracts (plugin mranner/kimai-contracts) ──
+
+    def contract_fields(p):
+        p.add_argument("--customer", help="Kimai customer ID")
+        p.add_argument("--customer-name", help="Customer as text")
+        p.add_argument("--comment")
+        p.add_argument("--start", help="YYYY-MM-DD")
+        p.add_argument("--end", help="YYYY-MM-DD, ended on")
+        p.add_argument("--visible", choices=["0", "1"], help="Active, independent of --end")
+        p.add_argument("--price", help="Net EUR per term")
+        p.add_argument("--term-months")
+        p.add_argument("--last-invoice-date", help="YYYY-MM-DD")
+        p.add_argument("--invoice-by-email", choices=["0", "1"])
+        p.add_argument("--license", help="License ID")
+        p.add_argument("--allow-duplicate", action="store_true", help="Save even if customer, name and comment exist already")
+
+    p = sub.add_parser("list-contracts")
+    p.add_argument("--visible", choices=["1", "2", "3"], help="1 active (default), 2 inactive, 3 all")
+    p.add_argument("--customer", help="Kimai customer ID")
+    p.add_argument("--license", help="License ID")
+    p.add_argument("--term-months")
+    p.add_argument("--due-until", help="Due on or before YYYY-MM-DD")
+    p.add_argument("--external-id")
+    p.add_argument("--search", help="Search customer, contract and comment")
+    p.add_argument("--order-by", choices=["customer", "name", "comment", "start", "end", "price", "term_months", "last_invoice_date", "due_date", "created_at"])
+    p.add_argument("--order", choices=["ASC", "DESC"])
+    p.set_defaults(func=cmd_list_contracts)
+
+    p = sub.add_parser("get-contract")
+    p.add_argument("contract_id")
+    p.set_defaults(func=cmd_get_contract)
+
+    p = sub.add_parser("create-contract", help="Empty values are not sent")
+    p.add_argument("--name", required=True)
+    contract_fields(p)
+    p.set_defaults(func=cmd_create_contract)
+
+    p = sub.add_parser("update-contract", help='Sends only the given options; "" clears a field')
+    p.add_argument("contract_ids", nargs="+", metavar="contract_id")
+    p.add_argument("--name")
+    contract_fields(p)
+    p.set_defaults(func=cmd_update_contract)
+
+    p = sub.add_parser("delete-contract")
+    p.add_argument("contract_id")
+    p.set_defaults(func=cmd_delete_contract)
+
+    # ── licenses (plugin mranner/kimai-contracts) ──
+
+    def license_fields(p):
+        p.add_argument("--vendor")
+        p.add_argument("--purchase-price")
+        p.add_argument("--currency", help="ISO code, e.g. EUR, USD")
+        p.add_argument("--term-months", help='Empty ("") = lifetime')
+        p.add_argument("--renewal-date", help="YYYY-MM-DD")
+        p.add_argument("--cancelled-date", help="YYYY-MM-DD")
+
+    p = sub.add_parser("list-licenses")
+    p.add_argument("--search", help="Search name and vendor")
+    p.add_argument("--order-by", choices=["name", "vendor", "purchase_price", "term_months", "renewal_date"])
+    p.add_argument("--order", choices=["ASC", "DESC"])
+    p.set_defaults(func=cmd_list_licenses)
+
+    p = sub.add_parser("get-license")
+    p.add_argument("license_id")
+    p.set_defaults(func=cmd_get_license)
+
+    p = sub.add_parser("create-license")
+    p.add_argument("--name", required=True)
+    license_fields(p)
+    p.set_defaults(func=cmd_create_license)
+
+    p = sub.add_parser("update-license", help='Sends only the given options; "" clears a field')
+    p.add_argument("license_id")
+    p.add_argument("--name")
+    license_fields(p)
+    p.set_defaults(func=cmd_update_license)
+
+    p = sub.add_parser("delete-license", help="Contracts stay and lose the reference")
+    p.add_argument("license_id")
+    p.set_defaults(func=cmd_delete_license)
 
     # ── log ──
 

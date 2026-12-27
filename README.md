@@ -853,6 +853,7 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.77.7
+### 1.78.0
 
-- **wiki:** `query-wiki.py` mit FTS5 - eine Seite, deren Dateiname einem Suchbegriff entspricht (`mail.example.org` → `mail-example-org.md`), steht immer auf Rang 1; vorher drängten kürzere, darauf verlinkende Seiten sie wegen der Längenabwertung von BM25 nach hinten
+- **kimai:** Verträge und Lizenzen des Kimai-Plugins `mranner/kimai-contracts`: `list-contracts` (Filter aktiv/inaktiv, Kunde, Lizenz, Laufzeit, `--due-until`, `--external-id`, `--search`), `get-`, `create-`, `update-contract` (mehrere IDs auf einmal, leerer Wert löscht das Feld), `delete-contract`, dazu `list-`, `get-`, `create-`, `update-`, `delete-license`. Ja/Nein-Optionen gehen als JSON-Bool an die API, weil sie `0` als ja speichert. Referenz in `references/vertraege.md`
+- **kimai:** `api_call()` kodiert den Query-String per `urlencode` - Suchbegriffe mit Leerzeichen brachen mit `InvalidURL` ab, Umlaute mit `UnicodeEncodeError`
