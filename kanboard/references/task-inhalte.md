@@ -115,6 +115,10 @@ python3 "$SKILL_DIR/kanboard" get-handoff <task_id> --output /pfad/handoff.md
 # Handoff teilweise aendern (alter Text muss genau einmal vorkommen)
 python3 "$SKILL_DIR/kanboard" patch-handoff <task_id> --old-file /pfad/alt.md --new-file /pfad/neu.md
 
+# mehrere Stellen in einem Aufruf: JSON-Liste, der Reihe nach angewendet,
+# jede alte Stelle genau einmal im Text, wie er nach der vorigen Ersetzung steht
+python3 "$SKILL_DIR/kanboard" patch-handoff <task_id> --edits-file /pfad/edits.json
+
 # Handoff entfernen
 python3 "$SKILL_DIR/kanboard" remove-handoff <task_id>
 ```

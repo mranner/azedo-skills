@@ -2,7 +2,7 @@
 
 # Kanboard JSON-RPC 2.0 API helper
 # stdlib only, no pip dependencies
-# version 1.78.0
+# version 1.78.1
 
 import argparse
 import base64
@@ -418,18 +418,43 @@ def cmd_patch_description(args):
 
 
 def replace_once(text, args, label):
-    """Replace the text from --old-file by --new-file, or exit unless it occurs exactly once."""
-    old = read_file_arg(args.old_file)
-    new = read_file_arg(args.new_file)
-    if not old:
-        print("Error: --old-file is empty", file=sys.stderr)
+    """Apply --old-file/--new-file or every pair from --edits-file, in order.
+
+    Each old text must occur exactly once in the text as it stands at that point;
+    otherwise exit without saving anything.
+    """
+    if args.edits_file:
+        if args.old_file or args.new_file:
+            print("Error: --edits-file excludes --old-file/--new-file", file=sys.stderr)
+            sys.exit(1)
+        try:
+            edits = json.loads(read_file_arg(args.edits_file))
+        except json.JSONDecodeError as e:
+            print(f"Error: --edits-file is not valid JSON: {e}", file=sys.stderr)
+            sys.exit(1)
+        if not isinstance(edits, list) or not edits or not all(
+                isinstance(e, dict) and isinstance(e.get("old"), str) and isinstance(e.get("new"), str)
+                for e in edits):
+            print('Error: --edits-file must be a non-empty list of {"old": ..., "new": ...}',
+                  file=sys.stderr)
+            sys.exit(1)
+        pairs = [(e["old"], e["new"]) for e in edits]
+    elif args.old_file and args.new_file:
+        pairs = [(read_file_arg(args.old_file), read_file_arg(args.new_file))]
+    else:
+        print("Error: give --old-file and --new-file, or --edits-file", file=sys.stderr)
         sys.exit(1)
-    count = text.count(old)
-    if count != 1:
-        print(f"Error: old text found {count} times in {label} (expected exactly 1), nothing saved",
-              file=sys.stderr)
-        sys.exit(1)
-    return text.replace(old, new)
+    for n, (old, new) in enumerate(pairs, 1):
+        if not old:
+            print(f"Error: old text of edit {n} is empty, nothing saved", file=sys.stderr)
+            sys.exit(1)
+        count = text.count(old)
+        if count != 1:
+            print(f"Error: old text of edit {n} found {count} times in {label} "
+                  f"(expected exactly 1), nothing saved", file=sys.stderr)
+            sys.exit(1)
+        text = text.replace(old, new)
+    return text
 
 
 def cmd_move_task(args):
@@ -1642,8 +1667,10 @@ def main():
     # patch-description
     p = sub.add_parser("patch-description")
     p.add_argument("task_id")
-    p.add_argument("--old-file", dest="old_file", required=True, help="zu ersetzender Text, muss genau einmal vorkommen")
-    p.add_argument("--new-file", dest="new_file", required=True, help="Ersatztext")
+    p.add_argument("--old-file", dest="old_file", help="zu ersetzender Text, muss genau einmal vorkommen")
+    p.add_argument("--new-file", dest="new_file", help="Ersatztext")
+    p.add_argument("--edits-file", dest="edits_file",
+                   help='JSON-Liste [{"old": ..., "new": ...}], der Reihe nach angewendet; scheitert eine, wird nichts gespeichert')
     p.set_defaults(func=cmd_patch_description)
 
     # move-task
@@ -1708,8 +1735,10 @@ def main():
     # patch-handoff (TaskHandoff-Plugin)
     p = sub.add_parser("patch-handoff")
     p.add_argument("task_id")
-    p.add_argument("--old-file", dest="old_file", required=True, help="zu ersetzender Text, muss genau einmal vorkommen")
-    p.add_argument("--new-file", dest="new_file", required=True, help="Ersatztext")
+    p.add_argument("--old-file", dest="old_file", help="zu ersetzender Text, muss genau einmal vorkommen")
+    p.add_argument("--new-file", dest="new_file", help="Ersatztext")
+    p.add_argument("--edits-file", dest="edits_file",
+                   help='JSON-Liste [{"old": ..., "new": ...}], der Reihe nach angewendet; scheitert eine, wird nichts gespeichert')
     p.set_defaults(func=cmd_patch_handoff)
 
     # remove-handoff (TaskHandoff-Plugin)

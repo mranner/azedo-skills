@@ -49,7 +49,11 @@ python3 "$SKILL_DIR/kanboard" update-task <task_id> \
 
 ```bash
 python3 "$SKILL_DIR/kanboard" patch-description <task_id> --old-file <pfad> --new-file <pfad>
+python3 "$SKILL_DIR/kanboard" patch-description <task_id> --edits-file <pfad.json>
 ```
+
+`--edits-file` nimmt mehrere Paare als JSON-Liste `[{"old": "...", "new": "..."}]`
+und wendet sie der Reihe nach an. Scheitert eines, wird nichts gespeichert.
 
 Ersetzt den Text aus `--old-file` durch den aus `--new-file`, der Rest der
 Beschreibung bleibt. Kommt der alte Text nicht genau einmal vor, bricht der Aufruf
