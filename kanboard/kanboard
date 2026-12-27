@@ -2,7 +2,7 @@
 
 # Kanboard JSON-RPC 2.0 API helper
 # stdlib only, no pip dependencies
-# version 1.78.1
+# version 1.78.2
 
 import argparse
 import base64
@@ -440,7 +440,14 @@ def replace_once(text, args, label):
             sys.exit(1)
         pairs = [(e["old"], e["new"]) for e in edits]
     elif args.old_file and args.new_file:
-        pairs = [(read_file_arg(args.old_file), read_file_arg(args.new_file))]
+        old, new = read_file_arg(args.old_file), read_file_arg(args.new_file)
+        # printf '%s\n', echo and editors end the file with a newline that the
+        # passage in mid-line does not have: drop it from both, but only then
+        if text.count(old) == 0 and old.endswith("\n") and text.count(old[:-1]) == 1:
+            old = old[:-1]
+            new = new[:-1] if new.endswith("\n") else new
+            print("Note: ignored the trailing newline of --old-file/--new-file", file=sys.stderr)
+        pairs = [(old, new)]
     else:
         print("Error: give --old-file and --new-file, or --edits-file", file=sys.stderr)
         sys.exit(1)

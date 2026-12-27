@@ -853,6 +853,7 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.78.1
+### 1.78.2
 
-- **kanboard:** `patch-description` und `patch-handoff` nehmen mit `--edits-file` mehrere Ersetzungen als JSON-Liste `[{"old": ..., "new": ...}]` in einem Aufruf. Sie gelten der Reihe nach, jede alte Stelle muss genau einmal im Text stehen, wie er nach der vorigen Ersetzung aussieht; scheitert eine, wird nichts gespeichert. `--old-file`/`--new-file` bleiben für den Einzelfall
+- **kanboard:** `patch-description`/`patch-handoff` mit `--old-file` ignorieren einen abschließenden Zeilenumbruch der Dateien, wenn der Text sonst nicht gefunden wird (Hinweis auf stderr) - `printf '%s\n'` und Editoren hängen ihn an, eine Stelle mitten in der Zeile hat ihn nicht
+- **skills-review-guard:** Die Meldung sagt, dass der blockierte Befehl gar nicht lief und vollständig zu wiederholen ist, samt `git add` davor

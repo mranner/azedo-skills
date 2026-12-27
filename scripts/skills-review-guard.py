@@ -27,8 +27,9 @@ CHECKLISTE = """Vor dem Commit die geänderten Skills gegen die Anthropic-Regeln
 8. Riskante Schritte mit Prüfschleife (Dry-Run, Backup, Bestätigung)
 9. Progressive Disclosure: Details in references/, dort nur eine Ebene tief, Verweis aus SKILL.md
 
-Ergebnis dem User kurz melden (Punkt für Punkt nur Abweichungen), dann den
-Commit mit `# SKILL_REVIEW_OK` am Ende des Befehls wiederholen."""
+Ergebnis dem User kurz melden (Punkt für Punkt nur Abweichungen), dann
+denselben Befehl vollständig mit `# SKILL_REVIEW_OK` am Ende wiederholen: der
+blockierte Aufruf lief gar nicht, auch ein `git add` davor nicht."""
 
 try:
     data = json.load(sys.stdin)
