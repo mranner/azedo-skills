@@ -40,8 +40,8 @@ CORE1 =right= CORE2
 CORE1 -- EG
 EG -- OG
 
-OG .. AS1 : Funk
-OG .. AS2 : Funk
+OG .. AS1 : <U+00A0><U+00A0>Funk
+OG .. AS2 : <U+00A0><U+00A0>Funk
 
 legend right
   durchgezogen = Glasfaser/Kupfer

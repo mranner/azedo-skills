@@ -46,7 +46,7 @@ Zeile mehr, siehe „PlantUML und Graphviz".
 
 Symbole (OpenIconic): Firewall `<&shield>`, Router `<&transfer>`, Switch
 `<&grid-three-up>`, Access Point und Funk `<&wifi>`, NAS `<&hard-drive>`,
-BLE-Gateway `<&bluetooth>`, extern `<&globe>` bzw. `<&cloud>`.
+BLE-Gateway `<&bluetooth>`, Endgerät `<&laptop>`, extern `<&globe>` bzw. `<&cloud>`.
 
 **Kanten:** durchgezogen (`--`) = Kupfer oder Glasfaser, gestrichelt (`..`) =
 Funkstrecke, und nur diese. Pfeil (`->`) = Zugriff über das Internet, doppelt
@@ -58,6 +58,9 @@ Funkstrecke, und nur diese. Pfeil (`->`) = Zugriff über das Internet, doppelt
   PlantUML gleichnamige Rahmen zu einem zusammen.
 - Kanten mit der Standardführung zeichnen: `skinparam linetype ortho` legt Kanten
   übereinander.
+- An senkrechten Funkkanten berührt die Beschriftung die gestrichelte Linie. Abstand
+  schafft `: <U+00A0><U+00A0>Funk`, wie in der Vorlage. Als Zeichen eingetippte
+  Leerzeichen, auch geschützte, schneidet PlantUML weg.
 - nwdiag steht in eigenen Tags. In `@startuml` bricht es ab, und die Fehlerzeile
   zeigt nur auf das Ende:
 
@@ -106,9 +109,9 @@ brauchen zusätzlich Graphviz (`dot`), nwdiag, Abläufe und Sequenzen nicht. Hom
 installiert es mit, der FreeBSD-Port nicht. Fehlt `dot`, endet `plantuml` trotzdem mit
 Exit 0 und schreibt `Cannot find Graphviz` als Bild ins SVG. Ohne Graphviz deshalb die
 eingebaute Layout-Engine nehmen, als zweite Zeile der Datei: `!pragma layout smetana`.
-Smetana schneidet bei Datenbankschemas die Unterkante der letzten Entity ab. Ein Rand
-verhindert das: `<style>`, `document { Margin 10 }` und `</style>` auf je einer Zeile
-nach dem Pragma.
+Smetana schneidet die Unterkante der untersten Elemente ab, wenn darunter nichts mehr
+steht (z.B. eine Legende). Ein Rand verhindert das: `<style>`,
+`document { Margin 10 }` und `</style>` auf je einer Zeile nach dem Pragma.
 
 ## Mermaid (auf Wunsch oder als Fallback)
 

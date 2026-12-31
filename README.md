@@ -854,7 +854,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.78.5
+### 1.78.6
 
-- **diagrams:** PlantUML ist Standard für alle Diagrammarten, auch Abläufe, Sequenzen und Datenbankschemas. Mermaid auf ausdrücklichen Wunsch oder als Fallback, wenn `plantuml` fehlt oder das Ziel nur Mermaid rendert. Neu: Beispiel für ein Datenbankschema, Rand gegen die von Smetana abgeschnittene Unterkante, Vorgehen bei fehlendem `mmdc`
-- **md2pdf:** ` ```plantuml `-Blöcke werden via `plantuml` zu SVG gerendert und eingebettet, mit pandoc wie mit python-markdown. Fehlt `plantuml` oder ein nötiges Graphviz oder ist der Block fehlerhaft, bleibt er mit Warnung als Code. Dokumente ohne PlantUML-Blöcke sind unverändert
+- **diagrams:** Beschriftung an Funkkanten mit `<U+00A0><U+00A0>` von der gestrichelten Linie abgesetzt, auch in der Vorlage - eingetippte Leerzeichen schneidet PlantUML weg. Symbol `<&laptop>` für Endgeräte. Der Rand gegen die von Smetana abgeschnittene Unterkante gilt für alle Diagramme mit Smetana, nicht nur für Datenbankschemas

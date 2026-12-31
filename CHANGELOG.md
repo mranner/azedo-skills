@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.78.6
+
+- **diagrams:** Beschriftung an Funkkanten mit `<U+00A0><U+00A0>` von der gestrichelten Linie abgesetzt, auch in der Vorlage - eingetippte Leerzeichen schneidet PlantUML weg. Symbol `<&laptop>` für Endgeräte. Der Rand gegen die von Smetana abgeschnittene Unterkante gilt für alle Diagramme mit Smetana, nicht nur für Datenbankschemas
+
 ### 1.78.5
 
 - **diagrams:** PlantUML ist Standard für alle Diagrammarten, auch Abläufe, Sequenzen und Datenbankschemas. Mermaid auf ausdrücklichen Wunsch oder als Fallback, wenn `plantuml` fehlt oder das Ziel nur Mermaid rendert. Neu: Beispiel für ein Datenbankschema, Rand gegen die von Smetana abgeschnittene Unterkante, Vorgehen bei fehlendem `mmdc`
