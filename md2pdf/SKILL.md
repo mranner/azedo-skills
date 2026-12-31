@@ -2,7 +2,7 @@
 name: md2pdf
 description: >
   Rendert Markdown zu einem "schoenen" PDF (Typora-naher Look), auch mit
-  Mermaid-Bloecken. Nutze diesen Skill wenn der User aus einer .md-Datei ein PDF
+  PlantUML- und Mermaid-Bloecken. Nutze diesen Skill wenn der User aus einer .md-Datei ein PDF
   erzeugen will, Doku als PDF exportieren oder versenden moechte.
   Auch aktiv verwenden wenn der User sagt "mach ein PDF draus",
   "Markdown zu PDF", "Doku als PDF exportieren", o.ae.
@@ -56,16 +56,19 @@ Servern ohne Chrome und pandoc laeuft so WeasyPrint mit python-markdown.
 |---------------------|---------|-------------------------------------------------------|
 | `pandoc` oder python-markdown | eins davon | pandoc: macOS `brew install pandoc`, FreeBSD `pkg install hs-pandoc`, Linux `apt/dnf install pandoc`; python-markdown: FreeBSD `pkg install py312-markdown` |
 | Chrome / Chromium oder WeasyPrint | eins davon | Chrome: macOS Google Chrome, FreeBSD `pkg install chromium` (Binary heisst `chrome`), Linux `apt/dnf install chromium`; WeasyPrint: FreeBSD `pkg install py312-weasyprint dejavu`, Linux `apt install weasyprint` |
+| `plantuml`          | nein    | macOS `brew install plantuml`, FreeBSD `pkg install plantuml graphviz`, Linux `apt install plantuml` (nur fuer ```plantuml-Bloecke) |
 | `mmdc` (mermaid-cli)| nein    | `npm i -g @mermaid-js/mermaid-cli` (nur fuer ```mermaid-Bloecke) |
 | `bash`              | ja      | FreeBSD `pkg install bash` (unter `/usr/local/bin/bash`) |
 
-Fehlt `mmdc`, degradiert das Script sauber: Mermaid-Bloecke bleiben als Code und
-es wird eine Warnung ausgegeben (kein Abbruch).
+Fehlt `plantuml` oder `mmdc`, degradiert das Script sauber: Die Bloecke bleiben als
+Code und es wird eine Warnung ausgegeben (kein Abbruch).
 
 ## Was funktioniert
 
 - Tabellen, Code-Bloecke, Blockquotes gestylt (GitHub/Typora-artig)
 - Inline-SVG (z.B. eingebettete ER-Diagramme) scharf im PDF
+- PlantUML-Bloecke (```plantuml) via `plantuml` als SVG gerendert (wenn installiert),
+  auch ohne pandoc
 - Mermaid-Bloecke (```mermaid) via `mmdc` als SVG gerendert (wenn installiert)
 - Plattformuebergreifender Font-Stack (macOS/Linux/BSD)
 
@@ -135,6 +138,9 @@ packen. Das eingebaute CSS setzt dafür `.q { break-inside: avoid; }`; mit
 - **Chrome startet nicht als root / in einer Jail** -> das Script setzt auf
   Linux/FreeBSD bereits `--no-sandbox --disable-dev-shm-usage`. Bleibt es leer,
   Chrome-Version pruefen.
+- **PlantUML-Diagramm bleibt als Code** -> die Warnung nennt Zeile und Ursache:
+  Syntaxfehler, oder Graphviz (`dot`) fehlt. Ohne Graphviz `!pragma layout smetana`
+  als zweite Zeile in den Block setzen.
 - **Mermaid-Diagramm bleibt leer / als Code** -> `mmdc` installieren
   (`npm i -g @mermaid-js/mermaid-cli`). Auf Linux/FreeBSD nutzt `mmdc` intern
   Puppeteer-Chromium; das Script uebergibt automatisch eine Puppeteer-Config mit

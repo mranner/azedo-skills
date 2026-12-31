@@ -1,23 +1,31 @@
 ---
 name: diagrams
 description: >
-  Diagramme als Text: Netzplan, Verkabelung und Topologie mit PlantUML; Abläufe,
-  Sequenzen und Datenbankschemas mit Mermaid. Regeln für Farben, Kanten und
-  Legende, Rendern und Prüfen. Auch bei "zeichne den Netzplan", "mach ein
-  Ablaufdiagramm". Trigger: /diagrams.
+  Diagramme als Text mit PlantUML: Netzplan, Verkabelung, Topologie, Abläufe,
+  Sequenzen und Datenbankschemas; Mermaid auf Wunsch oder als Fallback. Regeln
+  für Farben, Kanten und Legende, Rendern und Prüfen. Auch bei "zeichne den
+  Netzplan", "mach ein Ablaufdiagramm". Trigger: /diagrams.
 ---
 
-# diagrams -- Netzpläne mit PlantUML, Abläufe mit Mermaid
+# diagrams -- Diagramme mit PlantUML
 
 `$SKILL_DIR` ist das Verzeichnis dieser SKILL.md.
 
 ## Werkzeug wählen
 
-| Inhalt | Werkzeug |
+Verlangt der User Mermaid, wird es Mermaid, ohne Rückfrage. Fehlt dann `mmdc`, die
+`.mmd` abgeben und dazusagen, dass sie nicht gerendert und geprüft ist. Sonst PlantUML:
+
+| Inhalt | PlantUML-Diagramm |
 |---|---|
-| Netzplan, Verkabelung, Topologie, Räume, Funkstrecken | PlantUML-Deployment-Diagramm (`@startuml`) |
-| VLAN- und IP-Plan, zusätzlich zum Netzplan | PlantUML nwdiag (`@startnwdiag`) |
-| Ablauf, Sequenz, Datenbankschema | Mermaid (`flowchart`, `sequenceDiagram`, `erDiagram`) |
+| Netzplan, Verkabelung, Topologie, Räume, Funkstrecken | Deployment-Diagramm (`@startuml`) |
+| VLAN- und IP-Plan, zusätzlich zum Netzplan | nwdiag (`@startnwdiag`) |
+| Ablauf | Aktivitätsdiagramm (`start`, `:Schritt;`, `if (…) then (ja)`) |
+| Sequenz | Sequenzdiagramm (`participant`, `->`, `-->`) |
+| Datenbankschema | Entity-Relationship (`entity`, Kanten wie im Beispiel unten) |
+
+Fallback ist Mermaid in zwei Fällen: `plantuml` ist nicht installiert, oder das
+Ziel rendert nur Mermaid (z.B. Markdown auf GitHub). Den Grund dann nennen.
 
 Quelle ist die Textdatei (`.puml`, `.mmd` oder Codeblock), das SVG liegt daneben und
 wird nach jeder Änderung neu erzeugt. Dateiorte und projekteigene Regeln stehen in
@@ -26,7 +34,8 @@ der `CLAUDE.md` des Projekts.
 ## Netzpläne (PlantUML)
 
 Ein neuer Netzplan beginnt als Kopie von `$SKILL_DIR/vorlage-topologie.puml`: Sie
-setzt Farben, Abstände, Symbole und Legende.
+setzt Farben, Abstände, Symbole und Legende. Ohne Graphviz (`dot`) braucht sie eine
+Zeile mehr, siehe „PlantUML und Graphviz".
 
 | Farbe | Verwendung |
 |---|---|
@@ -41,7 +50,7 @@ BLE-Gateway `<&bluetooth>`, extern `<&globe>` bzw. `<&cloud>`.
 
 **Kanten:** durchgezogen (`--`) = Kupfer oder Glasfaser, gestrichelt (`..`) =
 Funkstrecke, und nur diese. Pfeil (`->`) = Zugriff über das Internet, doppelt
-(`==`) = redundante Kopplung. Jedes Diagramm hat eine Legende (`legend right`).
+(`==`) = redundante Kopplung. Jeder Netzplan hat eine Legende (`legend right`).
 
 **Stolperfallen:**
 
@@ -62,14 +71,46 @@ Funkstrecke, und nur diese. Pfeil (`->`) = Zugriff über das Internet, doppelt
   ein Syntaxfehler mit derselben Meldung.
 - Den Fehlertext im Klartext zeigt `plantuml -ttxt <datei>.puml`.
 
-PlantUML ist ein Java-Programm: Homebrew bringt Java mit, auf FreeBSD zieht
-`graphics/plantuml` ein OpenJDK nach. Deployment-Diagramme brauchen zusätzlich
-Graphviz (`dot`), nwdiag und Sequenzen nicht. Homebrew installiert es mit, der
-FreeBSD-Port nicht. Fehlt `dot`, endet `plantuml` trotzdem mit Exit 0 und schreibt
-`Cannot find Graphviz` als Bild ins SVG. Ohne Graphviz deshalb die eingebaute
-Layout-Engine nehmen, als zweite Zeile der Datei: `!pragma layout smetana`.
+## Abläufe, Sequenzen und Schemas (PlantUML)
 
-## Abläufe und Schemas (Mermaid)
+- Ablauf in der Syntax mit `:Schritt;` und `start`/`stop`. Sie braucht kein Graphviz,
+  die alte mit `(*) -->` schon.
+- Datenbankschema: `hide circle` blendet das Klassensymbol aus, `*` vor dem Feld
+  heißt Pflichtfeld, `--` trennt den Primärschlüssel ab:
+
+  ```
+  @startuml
+  hide circle
+  entity kunde {
+    * id : int <<PK>>
+    --
+    name : varchar
+  }
+  entity auftrag {
+    * id : int <<PK>>
+    --
+    * kunde_id : int <<FK>>
+  }
+  kunde ||--o{ auftrag
+  @enduml
+  ```
+
+In Markdown, das über `md2pdf` zum PDF wird, rendert der Skill ```` ```plantuml ````-
+und ```` ```mermaid ````-Blöcke selbst.
+
+## PlantUML und Graphviz
+
+PlantUML ist ein Java-Programm: Homebrew bringt Java mit, auf FreeBSD zieht
+`graphics/plantuml` ein OpenJDK nach. Deployment-Diagramme und Datenbankschemas
+brauchen zusätzlich Graphviz (`dot`), nwdiag, Abläufe und Sequenzen nicht. Homebrew
+installiert es mit, der FreeBSD-Port nicht. Fehlt `dot`, endet `plantuml` trotzdem mit
+Exit 0 und schreibt `Cannot find Graphviz` als Bild ins SVG. Ohne Graphviz deshalb die
+eingebaute Layout-Engine nehmen, als zweite Zeile der Datei: `!pragma layout smetana`.
+Smetana schneidet bei Datenbankschemas die Unterkante der letzten Entity ab. Ein Rand
+verhindert das: `<style>`, `document { Margin 10 }` und `</style>` auf je einer Zeile
+nach dem Pragma.
+
+## Mermaid (auf Wunsch oder als Fallback)
 
 - Größere Flowcharts mit ELK-Layout, im Kopf des Diagramms:
 
@@ -82,8 +123,7 @@ Layout-Engine nehmen, als zweite Zeile der Datei: `!pragma layout smetana`.
   ```
 
 - Zeilenumbruch in einem Knoten einheitlich mit `<br/>`.
-- Export: `mmdc -i <datei>.mmd -o <datei>.svg`. In Markdown, das über `md2pdf`
-  zum PDF wird, rendert der Skill ```` ```mermaid ````-Blöcke selbst.
+- Export: `mmdc -i <datei>.mmd -o <datei>.svg`.
 
 ## Prüfen
 
@@ -91,7 +131,7 @@ Layout-Engine nehmen, als zweite Zeile der Datei: `!pragma layout smetana`.
    und `grep -c 'Cannot find Graphviz' <datei>.svg` ergibt 0.
 2. Bild ansehen: zusätzlich PNG erzeugen (`plantuml -tpng`, `mmdc -o <datei>.png`)
    und lesen. Geprüft wird: keine überlappenden Kanten oder Beschriftungen,
-   Farben und Kantenstil nach den Regeln oben, Legende vorhanden.
+   bei Netzplänen Farben und Kantenstil nach den Regeln oben, Legende vorhanden.
 3. Beim Umbau eines bestehenden Diagramms Knoten und Verbindungen zählen und mit
    der alten Fassung vergleichen - eine fehlende fällt im Bild nicht auf. Dazu je
    Gerät Rahmen (Rack), Raum und Blocktitel gegen eine zweite Quelle prüfen (Wiki,

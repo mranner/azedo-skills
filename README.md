@@ -396,10 +396,11 @@ Rendert Markdown zu einem "schönen" PDF (Typora-naher Look). Pipeline: `pandoc`
 
 - Tabellen, Code-Blöcke, Blockquotes im GitHub/Typora-Look
 - Inline-SVG (z.B. eingebettete ER-Diagramme) scharf im PDF
+- PlantUML-Blöcke (```plantuml) via `plantuml` als SVG gerendert (optional, bleiben mit Warnung als Code, wenn `plantuml` oder ein nötiges Graphviz fehlt)
 - Mermaid-Blöcke (```mermaid) via `mmdc` als SVG gerendert (optional, degradiert sauber wenn `mmdc` fehlt)
 - Optionen `--css <file>` (eigenes Stylesheet) und `--no-mermaid`
 
-**Voraussetzungen:** `pandoc` (Pflicht), Chrome/Chromium (Pflicht), `bash`; optional `mmdc` (`@mermaid-js/mermaid-cli`) für Mermaid
+**Voraussetzungen:** `pandoc` (Pflicht), Chrome/Chromium (Pflicht), `bash`; optional `plantuml` für PlantUML und `mmdc` (`@mermaid-js/mermaid-cli`) für Mermaid
 
 **Aufruf:** `"$SKILL_DIR/md2pdf" <input.md> [output.pdf]`
 
@@ -407,9 +408,9 @@ Rendert Markdown zu einem "schönen" PDF (Typora-naher Look). Pipeline: `pandoc`
 
 ### diagrams
 
-Diagramme als Text: Netzplan, Verkabelung und Topologie mit PlantUML (Deployment-Diagramm, nwdiag für VLAN- und IP-Pläne), Abläufe, Sequenzen und Datenbankschemas mit Mermaid. Bringt eine Vorlage `vorlage-topologie.puml` mit festen Farben, Symbolen, Kantenstil (gestrichelt nur für Funk) und Legende sowie die Stolperfallen beim Rendern. Ersetzt das Plugin `mermaid-diagrams`.
+Diagramme als Text mit PlantUML: Netzplan, Verkabelung und Topologie (Deployment-Diagramm, nwdiag für VLAN- und IP-Pläne), Abläufe, Sequenzen und Datenbankschemas. Mermaid auf ausdrücklichen Wunsch oder als Fallback, wenn `plantuml` fehlt oder das Ziel nur Mermaid rendert. Bringt eine Vorlage `vorlage-topologie.puml` mit festen Farben, Symbolen, Kantenstil (gestrichelt nur für Funk) und Legende sowie die Stolperfallen beim Rendern. Ersetzt das Plugin `mermaid-diagrams`.
 
-**Voraussetzungen:** `plantuml` (Java; für Deployment-Diagramme Graphviz oder `!pragma layout smetana`), für Mermaid `mmdc` (`@mermaid-js/mermaid-cli`)
+**Voraussetzungen:** `plantuml` (Java; für Deployment-Diagramme und Datenbankschemas Graphviz oder `!pragma layout smetana`), für Mermaid `mmdc` (`@mermaid-js/mermaid-cli`)
 
 **Trigger:** `/diagrams` oder natürliche Sprache wie "zeichne den Netzplan", "mach ein Ablaufdiagramm".
 
@@ -853,6 +854,7 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.78.4
+### 1.78.5
 
-- **wetter:** `forecast` nutzt das AROME-Modell `nwp-v2-1h-1km` (1 km Raster) - die Vorgängerversion `nwp-v1-1h-2500m` liefert seit 04.11.2026 keine neuen Läufe mehr. Feldnamen und Einheiten angepasst, Niederschlag aus `tp` statt Regen + Schnee; der Hinweis bei altem Modelllauf nennt das Modell und die mögliche Ablösung
+- **diagrams:** PlantUML ist Standard für alle Diagrammarten, auch Abläufe, Sequenzen und Datenbankschemas. Mermaid auf ausdrücklichen Wunsch oder als Fallback, wenn `plantuml` fehlt oder das Ziel nur Mermaid rendert. Neu: Beispiel für ein Datenbankschema, Rand gegen die von Smetana abgeschnittene Unterkante, Vorgehen bei fehlendem `mmdc`
+- **md2pdf:** ` ```plantuml `-Blöcke werden via `plantuml` zu SVG gerendert und eingebettet, mit pandoc wie mit python-markdown. Fehlt `plantuml` oder ein nötiges Graphviz oder ist der Block fehlerhaft, bleibt er mit Warnung als Code. Dokumente ohne PlantUML-Blöcke sind unverändert

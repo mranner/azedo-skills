@@ -3,6 +3,11 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.78.5
+
+- **diagrams:** PlantUML ist Standard für alle Diagrammarten, auch Abläufe, Sequenzen und Datenbankschemas. Mermaid auf ausdrücklichen Wunsch oder als Fallback, wenn `plantuml` fehlt oder das Ziel nur Mermaid rendert. Neu: Beispiel für ein Datenbankschema, Rand gegen die von Smetana abgeschnittene Unterkante, Vorgehen bei fehlendem `mmdc`
+- **md2pdf:** ` ```plantuml `-Blöcke werden via `plantuml` zu SVG gerendert und eingebettet, mit pandoc wie mit python-markdown. Fehlt `plantuml` oder ein nötiges Graphviz oder ist der Block fehlerhaft, bleibt er mit Warnung als Code. Dokumente ohne PlantUML-Blöcke sind unverändert
+
 ### 1.78.4
 
 - **wetter:** `forecast` nutzt das AROME-Modell `nwp-v2-1h-1km` (1 km Raster) - die Vorgängerversion `nwp-v1-1h-2500m` liefert seit 04.11.2026 keine neuen Läufe mehr. Feldnamen und Einheiten angepasst, Niederschlag aus `tp` statt Regen + Schnee; der Hinweis bei altem Modelllauf nennt das Modell und die mögliche Ablösung
