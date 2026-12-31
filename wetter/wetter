@@ -4,7 +4,7 @@
 # Kurzfristvorhersage (AROME, stuendlich ~60 h), Nowcast (15-min, ~3 h)
 # und amtliche Wetterwarnungen fuer Oesterreich.
 # stdlib only, keine pip-Abhaengigkeiten, keine Authentifizierung noetig.
-# version 1.78.3
+# version 1.78.4
 
 import argparse
 import json
@@ -25,7 +25,7 @@ except Exception:
 # API-Basisadressen
 
 FORECAST_BASE = "https://dataset.api.hub.geosphere.at/v1/timeseries/forecast"
-NWP = "nwp-v1-1h-2500m"
+NWP = "nwp-v2-1h-1km"
 NOWCAST = "nowcast-v1-15min-1km"
 STATION_BASE = "https://dataset.api.hub.geosphere.at/v1/station/current/tawes-v1-10min"
 WARN_BASE = "https://warnungen.zamg.at/wsapp/api/getWarningsForCoords"
@@ -37,7 +37,7 @@ FAV_PATH = os.path.expanduser("~/.claude/wetter-favorites.json")
 CONFIG_PATH = os.path.expanduser("~/.claude/wetter.json")
 FRESH_MAX_SEC = 2 * 3600
 
-# AROME rechnet alle 3 h; ein aelterer Lauf heisst, GeoSphere liefert nicht nach
+# AROME rechnet alle 3 h; ein aelterer Lauf heisst: Stoerung oder Modell abgeloest
 
 RUN_MAX_SEC = 12 * 3600
 
@@ -63,7 +63,7 @@ USER_AGENT = build_user_agent()
 
 # Gueltiger Koordinaten-Bereich der Modelle (bbox aus Metadaten)
 
-BBOX = (42.981, 5.498, 51.819, 22.102)
+BBOX = (43.002, 5.032, 51.498, 22.568)
 
 # Warntypen und -stufen (dokumentiert in der Warn-API OpenAPI-Spec)
 
@@ -292,9 +292,8 @@ def cloud_word(tcc):
     return "bedeckt"
 
 
-def precip_word(mm_rain, mm_snow):
-    """mm_rain/mm_snow pro Intervall -> Beschreibung oder ''."""
-    total = (mm_rain or 0) + (mm_snow or 0)
+def precip_word(total, mm_rain, mm_snow):
+    """Niederschlag gesamt/Regen/Schnee in mm pro Intervall -> Beschreibung oder ''."""
     if total < 0.05:
         return ""
     if (mm_snow or 0) > (mm_rain or 0):
@@ -319,28 +318,12 @@ def series(feat, name):
     return p["data"] if p else None
 
 
-def diffs(data):
-    """Akkumulierte Reihe -> Werte pro Intervall (Delta, geclampt >= 0)."""
-    if data is None:
-        return None
-    out = []
-    prev = 0.0
-    for x in data:
-        if x is None:
-            out.append(None)
-            continue
-        d = x - prev
-        out.append(d if d >= 0 else 0.0)
-        prev = x
-    return out
-
-
 # --- Forecast (NWP, stuendlich) ---------------------------------------------
 
 def cmd_forecast(args):
     lat, lon, label = parse_location(args.ort)
     check_bbox(lat, lon)
-    params = "t2m,tcc,sy,rr_acc,rain_acc,snow_acc,u10m,v10m,ugust,vgust,snowlmt,rh2m"
+    params = "2t,tcc,sy,tp,rain,sf,10u,10v,10fg,snowlmt,2r"
     url = "%s/%s?%s" % (FORECAST_BASE, NWP, urllib.parse.urlencode(
         {"lat_lon": "%.5f,%.5f" % (lat, lon), "parameters": params}))
     d = http_get(url)
@@ -348,38 +331,32 @@ def cmd_forecast(args):
     feat = d["features"][0]
     reftime = d.get("reference_time") or d.get("reftime")
 
-    t2m = series(feat, "t2m")
+    t2m = series(feat, "2t")
     tcc = series(feat, "tcc")
     sy = series(feat, "sy")
-    rh = series(feat, "rh2m")
-    rain = diffs(series(feat, "rain_acc"))
-    snow = diffs(series(feat, "snow_acc"))
-    rr = diffs(series(feat, "rr_acc"))
-    u = series(feat, "u10m")
-    v = series(feat, "v10m")
-    ug = series(feat, "ugust")
-    vg = series(feat, "vgust")
+    rh = series(feat, "2r")
+    rain = series(feat, "rain")
+    snow = series(feat, "sf")
+    tp = series(feat, "tp")
+    u = series(feat, "10u")
+    v = series(feat, "10v")
+    fg = series(feat, "10fg")
 
     rows = []
     for i, iso in enumerate(ts):
         lt = to_local(iso)
-        r = rain[i] if rain else None
-        s = snow[i] if snow else None
-        # Falls rain/snow fehlen: Gesamtniederschlag als Regen behandeln
-        if (r is None and s is None) and rr:
-            r = rr[i]
-        gust, gdir = wind_speed_dir(ug[i] if ug else None, vg[i] if vg else None)
         wspd, wdir = wind_speed_dir(u[i] if u else None, v[i] if v else None)
         rows.append({
             "time": iso, "local": lt, "day": lt.date().isoformat(),
             "t2m": t2m[i] if t2m else None,
-            "tcc": tcc[i] if tcc else None,
+            "tcc": tcc[i] / 100 if tcc and tcc[i] is not None else None,
             "rh": rh[i] if rh else None,
             "sy": int(sy[i]) if sy and sy[i] is not None else None,
-            "rain": r, "snow": s,
-            "precip": (r or 0) + (s or 0),
-            "wind": wspd, "wdir": wdir or gdir,
-            "gust": gust,
+            "rain": rain[i] if rain else None,
+            "snow": snow[i] if snow else None,
+            "precip": (tp[i] if tp else None) or 0,
+            "wind": wspd, "wdir": wdir,
+            "gust": fg[i] * 3.6 if fg and fg[i] is not None else None,
         })
 
     # nur die gewuenschte Anzahl Tage
@@ -432,7 +409,7 @@ def cmd_forecast(args):
             if r["local"].hour % 3 != 0:
                 continue
             cond = cloud_word(r["tcc"])
-            pw = precip_word(r["rain"], r["snow"])
+            pw = precip_word(r["precip"], r["rain"], r["snow"])
             if pw:
                 cond += ", " + pw
             wind = ""
@@ -455,8 +432,9 @@ def stale_note(reftime, last_ts):
     if age <= RUN_MAX_SEC:
         return None
     end = to_local(last_ts).strftime("%d.%m. %H:%M") if last_ts else "?"
-    return ("Achtung: Modelllauf ist %.0f h alt, GeoSphere liefert keinen neueren. "
-            "Vorhersage reicht nur bis %s." % (age / 3600, end))
+    return ("Achtung: Modelllauf von %s ist %.0f h alt, "
+            "Stoerung oder Modell abgeloest. Vorhersage reicht nur bis %s."
+            % (NWP, age / 3600, end))
 
 
 def _fmt_ref(reftime):

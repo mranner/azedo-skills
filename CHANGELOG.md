@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.78.4
+
+- **wetter:** `forecast` nutzt das AROME-Modell `nwp-v2-1h-1km` (1 km Raster) - die Vorgängerversion `nwp-v1-1h-2500m` liefert seit 04.11.2026 keine neuen Läufe mehr. Feldnamen und Einheiten angepasst, Niederschlag aus `tp` statt Regen + Schnee; der Hinweis bei altem Modelllauf nennt das Modell und die mögliche Ablösung
+
 ### 1.78.3
 
 - **kanboard:** `add-comment` mit `--text`/`--file` bei den häufigsten Aufrufen - ohne die Zeile wurde `--content` geraten

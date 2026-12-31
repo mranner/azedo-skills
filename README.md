@@ -615,7 +615,7 @@ Referenzen: Frontmatter-Schemas, Compilation-Guide, Cross-Referencing-Regeln.
 
 GeoSphere Austria Wetterdaten für Österreich. Python-Script (stdlib only, keine pip-Dependencies, keine Auth):
 
-- forecast: Stundenvorhersage (AROME `nwp-v1-1h-2500m`, ~60 h), pro Tag Min/Max, Niederschlag, Böen + 3-stündliche Zeilen
+- forecast: Stundenvorhersage (AROME `nwp-v2-1h-1km`, ~60 h), pro Tag Min/Max, Niederschlag, Böen + 3-stündliche Zeilen
 - nowcast: Nahzeitvorhersage (`nowcast-v1-15min-1km`, ~3 h in 15-Minuten-Schritten)
 - warnungen: aktive amtliche Warnungen (Typ, Stufe gelb/orange/rot, Zeitraum, Auswirkungen, Empfehlungen)
 
@@ -853,6 +853,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.78.3
+### 1.78.4
 
-- **kanboard:** `add-comment` mit `--text`/`--file` bei den häufigsten Aufrufen - ohne die Zeile wurde `--content` geraten
+- **wetter:** `forecast` nutzt das AROME-Modell `nwp-v2-1h-1km` (1 km Raster) - die Vorgängerversion `nwp-v1-1h-2500m` liefert seit 04.11.2026 keine neuen Läufe mehr. Feldnamen und Einheiten angepasst, Niederschlag aus `tp` statt Regen + Schnee; der Hinweis bei altem Modelllauf nennt das Modell und die mögliche Ablösung
