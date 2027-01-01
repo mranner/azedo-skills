@@ -92,9 +92,13 @@ ein Vorschlag, maßgeblich ist der Anlass laut Tabelle:
 | „trag ins Wiki ein, dass …" - der Auftrag nennt den Befund | `harvest` mit direktem Auftrag: der Auftrag ist die Freigabe, nach dem Aufnahmefilter schreiben, ohne Vorlage |
 | eine Datei oder Quelle wird übergeben | `ingest`, danach `compile` |
 
-**Textsuche im Wiki läuft mit `rg`**, immer mit Pfad. Nur wenn `rg` fehlt, `grep -rE` mit
-demselben Muster (`rg -l` → `grep -rlE`, `rg --files-without-match` → `grep -rL`). Auf
-Remote-Wikis bleibt es bei `grep`, dort ist `rg` nicht vorausgesetzt.
+**Textsuche im Wiki läuft mit ripgrep**, in dieser Reihenfolge:
+
+1. das eingebaute Grep-Tool von Claude Code (arbeitet selbst mit ripgrep), die
+   `rg`-Beispiele der Referenzen gelten als Muster dafür
+2. `rg` in der Shell, immer mit Pfad - für Pipes oder wenn das Tool fehlt
+3. `grep -rE` nur ohne `rg` (`rg -l` → `grep -rlE`, `rg --files-without-match` →
+   `grep -rL`) und auf Remote-Wikis, dort ist `rg` nicht vorausgesetzt
 
 `query` sucht per `python3 "$SKILL_DIR/scripts/query-wiki.py" <WIKI_ROOT> <begriff>…`
 (rg, sonst grep; mit `"search": "fts5"` in der `wiki-schema.json` nach Relevanz sortiert),

@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.79.3
+
+- **wiki:** für die Textsuche zuerst das eingebaute Grep-Tool (ripgrep), dann `rg` in der Shell, `grep` nur als Rückfall
+
 ### 1.79.2
 
 - **wiki:** Textsuche im lokalen Wiki standardmäßig mit `rg`, `grep` nur als Rückfall, wenn `rg` fehlt. Alle Beispiele in den Referenzen umgestellt; Remote-Wikis suchen weiter per `grep`
