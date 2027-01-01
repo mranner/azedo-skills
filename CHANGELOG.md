@@ -3,6 +3,11 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.79.4
+
+- **writing-for-agents:** neue Kurzform `memory` - Memory des Projekts prüfen, Einträge nach Wiki, Skill oder `CLAUDE.md` verlagern, Überholtes löschen, jeweils nach Freigabe
+- **install.sh:** meldet Projekte, deren `MEMORY.md` größer als 10 KB ist, über den Git-Hook auch nach `git pull`
+
 ### 1.79.3
 
 - **wiki:** für die Textsuche zuerst das eingebaute Grep-Tool (ripgrep), dann `rg` in der Shell, `grep` nur als Rückfall

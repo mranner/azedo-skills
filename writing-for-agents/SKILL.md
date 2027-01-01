@@ -4,7 +4,7 @@ description: >
   Regeln für Texte, die ein Agent liest: Skills, CLAUDE.md, Memory und
   Wiki-Procedures. Nutze diesen Skill, wenn eines davon entsteht, geändert
   oder eine Änderung daran vorgeschlagen wird. Auch bei "der Skill greift
-  nicht", "die CLAUDE.md ist zu lang". Trigger: /writing-for-agents,
+  nicht", "die CLAUDE.md ist zu lang", "räum das Memory auf". Trigger: /writing-for-agents,
   Umbau mit /writing-for-agents refactor.
 ---
 
@@ -13,6 +13,8 @@ Referenz für jedes Dokument, das ein Agent liest. Ziel ist nicht dieselbe Ausga
 Ist das Dokument ein Skill, zusätzlich [references/skill-mechanik.md](references/skill-mechanik.md) lesen: Aufruf durch Modell oder User, Aufteilen nach Aufruf, Router-Skills. Das Formale (Frontmatter-Notation, Lint, Release) steht in der `CLAUDE.md` des Repos azedo-skills.
 
 **Kurzform `refactor`:** `/writing-for-agents refactor <pfad>` baut eine aufgeblähte `CLAUDE.md` oder Agenten-Projektdoku nach den Regeln unten um. Ablauf mit Prüfung: [references/refactor.md](references/refactor.md). Auch, wenn bei „die CLAUDE.md ist zu lang" ein Umbau statt einzelner Kürzungen ansteht.
+
+**Kurzform `memory`:** `/writing-for-agents memory` prüft das Memory des aktuellen Projekts: Was steht schon in Wiki, Skills oder `CLAUDE.md`, was gehört dorthin, was ist überholt. Ablauf: [references/memory.md](references/memory.md). Auch, wenn `install.sh` nach einem Update ein zu großes Memory meldet.
 
 ## Wo was liegt - und was es kostet
 

@@ -87,7 +87,8 @@ if git -C "$REPO_DIR" rev-parse --git-dir >/dev/null 2>&1; then
     HOOK_BODY="#!/bin/sh
 # azedo-skills auto-link hook (erzeugt von install.sh)
 # Verlinkt neue Skills automatisch nach 'git pull'.
-sh \"$REPO_DIR/install.sh\" >/dev/null 2>&1 || true"
+# Ausgegeben wird nur der Hinweis auf zu große Memorys.
+sh \"$REPO_DIR/install.sh\" 2>/dev/null | grep '^MEMORY ' || true"
     for hook in post-merge post-rewrite; do
         HOOK_FILE="$HOOKS_DIR/$hook"
         if [ -e "$HOOK_FILE" ] && ! grep -q 'azedo-skills auto-link' "$HOOK_FILE" 2>/dev/null; then
@@ -120,6 +121,16 @@ exit 1"
         echo "  hook  pre-commit installiert"
     fi
 fi
+
+# Zu große Memory-Indizes melden: MEMORY.md lädt in jeder Sitzung des Projekts.
+# Das Präfix "MEMORY " lässt der Git-Hook durch.
+for index in "$HOME"/.claude/projects/*/memory/MEMORY.md; do
+    [ -f "$index" ] || continue
+    size=$(($(wc -c < "$index")))
+    [ "$size" -gt 10240 ] || continue
+    project="$(basename "$(dirname "$(dirname "$index")")")"
+    echo "MEMORY  $project: $((size / 1024)) KB, im Projekt /writing-for-agents memory aufrufen"
+done
 
 # Permissions in settings.json eintragen
 if ! command -v python3 >/dev/null 2>&1; then

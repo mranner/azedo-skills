@@ -25,6 +25,12 @@ Update also nicht erneut aufrufen.
 **Ältere Installationen ohne Hook:** einmalig `sh install.sh` ausführen,
 danach greift der Automatismus bei jedem weiteren `git pull`.
 
+**Memory prüfen:** Ist der Memory-Index (`MEMORY.md`) eines Projekts größer als
+10 KB, nennt ihn der Hook nach dem `git pull`. Dann im genannten Projekt
+`/writing-for-agents memory` aufrufen: Claude schlägt vor, welche Einträge ins
+Wiki, in einen Skill oder in die `CLAUDE.md` gehören oder überholt sind, und
+ändert erst nach Freigabe. Jedes Projekt hat je Rechner ein eigenes Memory.
+
 Nach einem Update ggf. `setup` erneut ausführen, damit `instance.json` aktualisiert wird.
 
 **Ab v1.1.0:** `setup` muss nach dem Update einmal ausgeführt werden — die `instance.json` enthält jetzt die Benutzerrolle (Admin/Non-Admin) für die API-Aufrufe.
@@ -757,10 +763,11 @@ Regeln für Texte, die ein Agent liest: Skills, CLAUDE.md, Memory-Einträge und 
 - Doppelung neben einem Pointer nur nach belegtem Versagen, mit Begründung an der Kopie
 - `references/skill-mechanik.md`: Aufruf durch Modell oder User, Router-Skills
 - `references/refactor.md`: Umbau einer aufgeblähten `CLAUDE.md` oder Agenten-Projektdoku in fünf Schritten (Widersprüche, Kern, Auslagern an Wiki/`references/`/Memory, Streichen, Vollständigkeitsprüfung); frei bearbeitet nach `agent-md-refactor` aus [softaworks/agent-toolkit](https://github.com/softaworks/agent-toolkit) (MIT) und ersetzt dieses Plugin
+- `references/memory.md`: Memory eines Projekts prüfen - Einträge gegen Wiki, Skills und `CLAUDE.md` abgleichen, verlagern oder löschen, nach Freigabe
 
 **Lizenz:** MIT (c) 2026 Matt Pocock, für `references/refactor.md` zusätzlich MIT (c) 2026 Leonardo Flores. Siehe `writing-for-agents/LICENSE`.
 
-**Trigger:** beim Anlegen oder Ändern von Skills, CLAUDE.md, Memory und Wiki-Procedures, oder `/writing-for-agents`; Umbau mit `/writing-for-agents refactor <pfad>`.
+**Trigger:** beim Anlegen oder Ändern von Skills, CLAUDE.md, Memory und Wiki-Procedures, oder `/writing-for-agents`; Umbau mit `/writing-for-agents refactor <pfad>`, Memory prüfen mit `/writing-for-agents memory`.
 
 ### retro
 
@@ -809,6 +816,7 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.79.3
+### 1.79.4
 
-- **wiki:** für die Textsuche zuerst das eingebaute Grep-Tool (ripgrep), dann `rg` in der Shell, `grep` nur als Rückfall
+- **writing-for-agents:** neue Kurzform `memory` - Memory des Projekts prüfen, Einträge nach Wiki, Skill oder `CLAUDE.md` verlagern, Überholtes löschen, jeweils nach Freigabe
+- **install.sh:** meldet Projekte, deren `MEMORY.md` größer als 10 KB ist, über den Git-Hook auch nach `git pull`
