@@ -14,7 +14,8 @@ Verlinkt die Skills dieses Repos nach ~/.claude/skills und entfernt dort
 verwaiste Links ins Repo, installiert die Git-Hooks (post-merge,
 post-rewrite, pre-commit) und trägt Permissions, den Review-Hook und
 skillOverrides in ~/.claude/settings.json ein und schaltet dort den Skill-Sync
-aus claude.ai ab. Keine Optionen; ein wiederholter Lauf ist gefahrlos.
+aus claude.ai ab. Ist das Slack-Plugin eingeschaltet, bindet es einmalig den
+Slack-Server direkt ein und schaltet das Plugin ab. Keine Optionen; ein wiederholter Lauf ist gefahrlos.
 EOF
         exit 0
         ;;
@@ -248,6 +249,24 @@ if added or removed or hook_neu or sync_neu or new_overrides:
 else:
     print('  Permissions, Hooks und Overrides bereits aktuell.')
 "
+
+# Slack: Server direkt statt über das Plugin, dessen Skills nur die Liste füllen
+# (README, Skill-Liste und Kontextbudget). Einmal je Rechner, damit ein bewusst
+# wieder eingeschaltetes Plugin bleibt.
+SLACK_DONE="$HOME/.claude/.azedo-slack-direkt"
+if [ ! -e "$SLACK_DONE" ] && command -v claude >/dev/null 2>&1 &&
+    python3 -c "import json, sys; sys.exit(json.load(open(sys.argv[1])).get('enabledPlugins', {}).get('slack@claude-plugins-official') is not True)" "$SETTINGS"; then
+    if { python3 -c "import json, sys; sys.exit('slack' not in json.load(open(sys.argv[1])).get('mcpServers', {}))" "$HOME/.claude.json" 2>/dev/null ||
+        claude mcp add -s user -t http --client-id 1601185624273.8899143856786 --callback-port 3118 slack https://mcp.slack.com/mcp </dev/null >/dev/null; } &&
+        claude plugin disable -s user slack@claude-plugins-official </dev/null >/dev/null; then
+        touch "$SLACK_DONE"
+        echo ""
+        echo "HINWEIS: Slack läuft jetzt ohne Plugin. Einmal neu anmelden: in Claude Code"
+        echo "/mcp -> slack -> Authenticate, auf FreeBSD siehe README (Slack ohne Plugin)."
+    else
+        echo "  WARN  Slack nicht umgestellt, nächster Versuch beim nächsten Lauf"
+    fi
+fi
 
 # Config-Dateien ausserhalb des Repos: nur melden, nie vorbelegen. Eine mit
 # Platzhaltern gefuellte swaks.json wuerde Mail an example.org zustellen statt

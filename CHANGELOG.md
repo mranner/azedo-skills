@@ -3,6 +3,11 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.79.6
+
+- **install.sh:** ist das Plugin `slack@claude-plugins-official` eingeschaltet, bindet es einmalig den Slack-Server direkt ein und schaltet das Plugin ab; dessen 12 Skills fallen aus der Skill-Liste, Senden, Lesen und Suchen bleiben. Danach auf jedem Rechner einmal neu bei Slack anmelden
+- README: Slack ohne Plugin (Einrichtung, Anmeldung auch unter FreeBSD, Weg zurück)
+
 ### 1.79.5
 
 - **install.sh:** schaltet den Skill-Sync aus claude.ai im Terminal ab (`syncClaudeAiSkills: false`), wenn der Schlüssel fehlt; `true` behält ihn. Betrifft auch selbst angelegte Skills aus claude.ai. Die Overrides für Sync-Skills entfallen

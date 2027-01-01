@@ -63,6 +63,25 @@ claude plugin marketplace update anthropic-agent-skills
 claude plugin update document-skills@anthropic-agent-skills
 ```
 
+**Slack ohne Plugin:** Senden, Lesen und Suchen kommen vom Slack-Server, die 12 Skills
+des Plugins füllen nur die Liste. Ist `slack@claude-plugins-official` eingeschaltet, bindet
+`install.sh` den Server einmalig direkt ein und schaltet das Plugin ab. Bis zur neuen
+Anmeldung fehlt Slack auf diesem Rechner. Neuer Rechner:
+
+```bash
+claude mcp add -s user -t http --client-id 1601185624273.8899143856786 --callback-port 3118 slack https://mcp.slack.com/mcp
+```
+
+- Anmelden: in Claude Code `/mcp` -> `slack` -> Authenticate.
+- Auf FreeBSD stürzt Claude Code 2.1.337 in diesem Menü ab (`Bun.peek` fehlt im Port).
+  Dort Claude „melde mich bei Slack an" sagen, den Link im Browser öffnen und die Adresse
+  der nicht ladenden `localhost:3118`-Seite gleich in den Chat einfügen, der Vorgang läuft ab.
+- Zurück zum Plugin: `claude mcp remove -s user slack`, dann
+  `claude plugin enable slack@claude-plugins-official`. `install.sh` stellt danach nicht
+  erneut um (Merker `~/.claude/.azedo-slack-direkt`).
+- Die Tools heißen jetzt `mcp__slack__…` statt `mcp__plugin_slack_slack__…`; eigene
+  `permissions`-Regeln anpassen.
+
 - Zuerst die Description kürzen. `name-only` nur für Skills, die ein
   Wiki-Verweis, ein Router (`wp-azedo`) oder ein ausdrückliches `/name` lädt:
   ohne Description greift ein Skill nur noch, wenn schon sein Name den Fall
@@ -828,7 +847,7 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.79.5
+### 1.79.6
 
-- **install.sh:** schaltet den Skill-Sync aus claude.ai im Terminal ab (`syncClaudeAiSkills: false`), wenn der Schlüssel fehlt; `true` behält ihn. Betrifft auch selbst angelegte Skills aus claude.ai. Die Overrides für Sync-Skills entfallen
-- README: Skill-Sync, `document-skills` als abgeschaltete Reserve für Office-Dateien, `skill-creator` als eigenes Plugin entfernen
+- **install.sh:** ist das Plugin `slack@claude-plugins-official` eingeschaltet, bindet es einmalig den Slack-Server direkt ein und schaltet das Plugin ab; dessen 12 Skills fallen aus der Skill-Liste, Senden, Lesen und Suchen bleiben. Danach auf jedem Rechner einmal neu bei Slack anmelden
+- README: Slack ohne Plugin (Einrichtung, Anmeldung auch unter FreeBSD, Weg zurück)
