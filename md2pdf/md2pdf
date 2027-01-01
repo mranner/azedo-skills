@@ -5,7 +5,7 @@
 #           -> headless Chrome --print-to-pdf (sonst WeasyPrint)
 # Mermaid-Codebloecke (```mermaid) werden via mmdc zu SVG gerendert und eingebettet (optional, nur mit pandoc).
 # PlantUML-Codebloecke (```plantuml) werden via plantuml zu SVG gerendert und als Bild eingebunden (optional).
-# version 1.78.10
+# version 1.79.0
 #
 # Usage:  md2pdf <input.md> [output.pdf] [--css <file>] [--no-mermaid] [--compact-tables] [--nowrap-first] [--engine auto|chrome|weasyprint]
 #         (ohne output.pdf -> gleicher Name/Ordner mit .pdf; ueberschreibt eine vorhandene .pdf)

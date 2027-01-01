@@ -1,56 +1,21 @@
----
-name: google-search-console
-description: >
-  Google Search Console: Impressionen, Klicks, CTR und Position nach
-  Suchbegriff und Seite, Index-Status einer URL, Sitemaps. Für das
-  Besucherverhalten auf der Site ist google-analytics zuständig. Auch bei "wie
-  ranken wir", "ist die Seite indexiert". Trigger: /google-search-console,
-  /gsc.
----
+# Google Search Console
 
-# google-search-console -- Google Search Console
-
-GSC-Daten (Sites, Search-Analytics, URL-Inspection, Sitemaps) werden ueber das gebundelte Script `google-search-console` (Python >=3.11, im Skill-Verzeichnis) abgefragt.
+Inhalt: [Subcommands](#subcommands) (Sites, Search-Analytics, URL-Inspection,
+Sitemaps) · [Workflow](#workflow) · [Hinweise](#hinweise)
 
 **Aufruf:** `python3 "$SKILL_DIR/google-search-console" <subcommand> [options]`
 
-`$SKILL_DIR` ist das Base Directory dieses Skills (dort wo diese SKILL.md liegt).
+**Rechte des Service Accounts:** als **Nutzer** in der GSC-Property hinterlegen
+(search.google.com/search-console → Einstellungen → Nutzer und Berechtigungen).
+Lesend reicht Read-only, `submit-sitemap` und `delete-sitemap` brauchen
+**Vollzugriff** (`siteFullUser` bzw. `siteOwner`). Im GCP-Projekt muss die
+Search Console API aktiviert sein. Einen Endpoint für Reindex/Indexing hat die
+API nicht.
 
-**Scope pro Subcommand:** Lesende Subcommands laufen mit `webmasters.readonly`.
-Nur die beiden **schreibenden** Subcommands `submit-sitemap` und `delete-sitemap`
-fordern den Schreib-Scope `webmasters` an und sind mit einer interaktiven
-y/N-Abfrage abgesichert (siehe Abschnitt „Sitemaps — Schreiben"). Reindex/Indexing
-gibt es weiterhin nicht (die Search Console API hat dafuer keinen Endpoint).
-
-## Setup
-
-### Voraussetzungen
-
-- Python-Package `cryptography` (fuer JWT-Signierung)
-- Service Account JSON unter `~/.config/ga4-service-account.json`
-  (oder Pfad via `GSC_SERVICE_ACCOUNT` Umgebungsvariable) — **derselbe Service
-  Account wie beim GA4-Skill**
-- Service Account muss als **Nutzer** in der jeweiligen GSC-Property hinterlegt
-  sein (search.google.com/search-console → Einstellungen → Nutzer und
-  Berechtigungen). Fuer die lesenden Subcommands reicht Read-only; fuer
-  `submit-sitemap`/`delete-sitemap` braucht der Account **Vollzugriff**
-  (`siteFullUser` bzw. `siteOwner`). Den passenden OAuth-Scope waehlt das Script
-  je Subcommand selbst.
-- Search Console API im zugehoerigen GCP-Projekt aktiviert
-
-### Erster Einsatz
-
-```bash
-python3 "$SKILL_DIR/google-search-console" setup
-```
-
-Das testet die Authentifizierung, listet alle zugaenglichen Sites/Properties und schreibt `instance.json` ins Skill-Verzeichnis.
-
-Falls `instance.json` nicht existiert, zuerst `setup` ausfuehren.
-
-**Site-Lookup:** Zuerst `$SKILL_DIR/instance.json` per grep pruefen — dort stehen alle Sites mit `siteUrl` und `permissionLevel`. Nur bei unbekannten Sites den `sites` Subcommand nutzen.
-
-**siteUrl-Format:** Domain-Properties sind `sc-domain:example.com`, URL-Praefix-Properties `https://example.com/`. Immer exakt so uebergeben, wie in `sites`/`instance.json` gelistet.
+**siteUrl:** zuerst per grep in `$SKILL_DIR/instance-search-console.json`
+nachschlagen, nur bei unbekannten `sites` aufrufen. Domain-Properties sind
+`sc-domain:example.com`, URL-Präfix-Properties `https://example.com/` - exakt so
+übergeben, wie dort gelistet.
 
 ## Subcommands
 
@@ -150,8 +115,8 @@ python3 "$SKILL_DIR/google-search-console" delete-sitemap \
 
 ## Workflow
 
-1. `instance.json` pruefen — falls nicht vorhanden, `setup` ausfuehren
-2. `siteUrl` per grep in `instance.json` nachschlagen (exaktes Format beachten)
+1. `instance-search-console.json` pruefen — falls nicht vorhanden, `setup` ausfuehren
+2. `siteUrl` per grep in `instance-search-console.json` nachschlagen (exaktes Format beachten)
 3. `search-analytics` / `url-inspection` / `sitemaps` mit passenden Parametern ausfuehren
 4. Bei fehlenden Zugriffen: Service Account als Nutzer in der GSC-Property hinterlegen
 
@@ -166,4 +131,3 @@ python3 "$SKILL_DIR/google-search-console" delete-sitemap \
   (`submit-sitemap`/`delete-sitemap`) `webmasters`. Token werden pro Scope gecacht.
 - Schreib-Endpoint liegt unter `www.googleapis.com/webmasters/v3` (nicht
   `searchconsole.googleapis.com`); PUT/DELETE liefern HTTP 204 ohne Body
-- Teilt sich den Service Account mit dem `google-analytics` (GA4) Skill

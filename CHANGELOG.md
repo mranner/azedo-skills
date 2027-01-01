@@ -3,6 +3,12 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.79.0
+
+- **google-insights:** neuer Skill, fasst `google-analytics` und `google-search-console` zusammen. Die Scripts und ihre Befehle bleiben, die Befehlsreferenz liegt je Dienst unter `references/`. `/google-analytics` und `/google-search-console` entfallen
+- **google-insights:** die Property-Listen heißen `instance-analytics.json` und `instance-search-console.json`. `install.sh` übernimmt die bisherigen Dateien, ein neues `setup` ist nicht nötig
+- **install.sh:** entfernt Links ins Repo auch dann, wenn vom gelöschten Skill noch ein Verzeichnis ohne `SKILL.md` übrig ist
+
 ### 1.78.10
 
 - **install.sh:** trägt alle bisher im README gelisteten `skillOverrides` ein, auf FreeBSD zusätzlich die Werte für Server ohne Desktop. Vorhandene Einträge bleiben unverändert. Die Liste steht nur noch in `install.sh` (`wanted`), das README verweist darauf

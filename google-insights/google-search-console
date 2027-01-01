@@ -2,7 +2,7 @@
 
 # Google Search Console REST API helper
 # stdlib + cryptography (fuer JWT RS256), keine weiteren pip-Dependencies
-# version 1.78.10
+# version 1.79.0
 
 import argparse
 import datetime
@@ -48,7 +48,7 @@ def cryptography_hint():
 
 
 def _find_sa_file():
-    """Find service account JSON file (shared with GA4 skill)"""
+    """Find service account JSON file (shared with google-analytics)"""
     override = os.environ.get("GSC_SERVICE_ACCOUNT")
     if override:
         return override
@@ -208,7 +208,7 @@ def _resolve_date(value):
 # --- Subcommands ---
 
 def cmd_setup(args):
-    """Test connection, list accessible sites, write instance.json"""
+    """Test connection, list accessible sites, write instance-search-console.json"""
     _get_access_token()
     print("Auth OK\n")
 
@@ -227,10 +227,10 @@ def cmd_setup(args):
         instance["sites"].append({"siteUrl": site_url, "permissionLevel": level})
 
     skill_dir = os.path.dirname(os.path.abspath(__file__))
-    instance_path = os.path.join(skill_dir, "instance.json")
+    instance_path = os.path.join(skill_dir, "instance-search-console.json")
     with open(instance_path, "w") as f:
         json.dump(instance, f, indent=2, ensure_ascii=False)
-    print(f"\ninstance.json geschrieben ({len(instance['sites'])} Sites)")
+    print(f"\ninstance-search-console.json geschrieben ({len(instance['sites'])} Sites)")
 
 
 def cmd_sites(args):
@@ -391,7 +391,7 @@ def main():
     sub = parser.add_subparsers(dest="command")
 
     # setup
-    sub.add_parser("setup", help="Test auth, list sites, write instance.json")
+    sub.add_parser("setup", help="Test auth, list sites, write instance-search-console.json")
 
     # version
     sub.add_parser("version", help="Show version")

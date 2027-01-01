@@ -2,7 +2,7 @@
 
 # Google Analytics 4 REST API helper
 # stdlib only, no pip dependencies
-# version 1.78.10
+# version 1.79.0
 
 import argparse
 import json
@@ -201,12 +201,12 @@ def cmd_setup(args):
                 "account_name": acc_name,
             })
 
-    # Save instance.json
+    # Save instance-analytics.json
     skill_dir = os.path.dirname(os.path.abspath(__file__))
-    instance_path = os.path.join(skill_dir, "instance.json")
+    instance_path = os.path.join(skill_dir, "instance-analytics.json")
     with open(instance_path, "w") as f:
         json.dump(instance, f, indent=2, ensure_ascii=False)
-    print(f"\ninstance.json geschrieben ({len(instance['properties'])} Properties)")
+    print(f"\ninstance-analytics.json geschrieben ({len(instance['properties'])} Properties)")
 
 
 def cmd_accounts(args):
@@ -659,7 +659,7 @@ def main():
     sub = parser.add_subparsers(dest="command")
 
     # setup
-    sub.add_parser("setup", help="Test auth, list accounts/properties, write instance.json")
+    sub.add_parser("setup", help="Test auth, list accounts/properties, write instance-analytics.json")
 
     # version
     sub.add_parser("version", help="Show version")

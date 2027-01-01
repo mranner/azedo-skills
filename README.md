@@ -283,9 +283,11 @@ Config `~/.claude/forgejo.json` (Vorlage `forgejo.example.json`, anderer Pfad ü
 
 **Trigger:** `/forgejo` oder natürliche Sprache wie "nimm das Repo in Forgejo auf", "leg ein Repo oder eine Org in Forgejo an", "der Push in die Forge hängt", "401 trotz frischem Token".
 
-### google-analytics
+### google-insights
 
-Google Analytics 4 Datenabfrage via Service Account. Python-Script (stdlib only, keine pip-Dependencies). Scope pro Subcommand: lesend `analytics.readonly`, schreibend (Custom Dimensions, Datenaufbewahrung, Properties und Streams anlegen) `analytics.edit`:
+Google Analytics 4 und Google Search Console über einen gemeinsamen Service Account, je Dienst ein Python-Script (stdlib + `cryptography`) und eine Referenz. Weitere Google-Dienste (z. B. Google Ads) kommen nach demselben Muster hier dazu, nicht als eigener Skill.
+
+**`google-analytics`** - lesend mit Scope `analytics.readonly`, schreibend mit `analytics.edit`, Zugriffsverwaltung mit `analytics.manage.users`:
 
 - Accounts und Properties auflisten, Property-Details (Zeitzone, Währung, Branche) und Datenstreams mit Messungs-ID anzeigen
 - Property anlegen (auch mit Werten einer bestehenden via `--like`, mit Duplikatprüfung) und Web-Stream anlegen
@@ -296,15 +298,24 @@ Google Analytics 4 Datenabfrage via Service Account. Python-Script (stdlib only,
 - Datenaufbewahrung anzeigen und setzen (GA4-Default sind 2 Monate)
 - Tab-separierte oder JSON-Ausgabe
 
-**Voraussetzungen:** Python >= 3.11, Package `cryptography` (für JWT-Signierung; Installation plattformabhängig, das Script nennt den passenden Weg)
+**`google-search-console`** - lesend mit Scope `webmasters.readonly`, schreibend (submit/delete-sitemap) mit `webmasters`:
 
-**Setup:** Service Account JSON unter `~/.config/ga4-service-account.json`. Service Account in den GA4-Properties hinterlegen: als Betrachter für die lesenden Subcommands, als **Bearbeiter** für die schreibenden; zum Anlegen von Properties als Bearbeiter auf Account-Ebene. Dann:
+- Sites/Properties + Berechtigungslevel auflisten
+- Search-Analytics: Klicks, Impressionen, CTR, Position nach query/page/country/device/date/searchAppearance, mit Zeitraum und Filter
+- URL-Inspection: echter Google-Index-Status je URL (verdict, coverageState, robots, lastCrawlTime, canonical)
+- Sitemaps: eingereichte Sitemaps + submitted/indexed URL-Zahlen (`sitemaps`); einreichen (`submit-sitemap`) und entfernen (`delete-sitemap`) mit y/N-Abfrage bzw. `--yes`
+- Tab-separierte oder JSON-Ausgabe
+
+**Voraussetzungen:** Python >= 3.11, Package `cryptography` (Installation plattformabhängig, das Script nennt den passenden Weg)
+
+**Setup:** Service Account JSON unter `~/.config/ga4-service-account.json` (anderer Pfad über `GA4_SERVICE_ACCOUNT` bzw. `GSC_SERVICE_ACCOUNT`). In den GA4-Properties als Betrachter hinterlegen, zum Schreiben als **Bearbeiter**, zum Anlegen von Properties als Bearbeiter auf Account-Ebene; in den GSC-Properties als Nutzer, für Sitemaps mit Vollzugriff. Search Console API im GCP-Projekt aktivieren. Dann:
 
 ```bash
 python3 "$SKILL_DIR/google-analytics" setup
+python3 "$SKILL_DIR/google-search-console" setup
 ```
 
-**Trigger:** `/google-analytics`, `/ga4` oder natürliche Sprache wie "wie viele Besucher", "Traffic letzte Woche", "GA4 Report".
+**Trigger:** `/google-insights` oder natürliche Sprache wie "wie viele Besucher", "GA4 Report", "wie ranken wir", "ist die Seite indexiert".
 
 ### meta-ads
 
@@ -325,26 +336,6 @@ python3 "$SKILL_DIR/meta-ads" check
 ```
 
 **Trigger:** `/meta-ads` oder natürliche Sprache wie "kommen die Pixel-Events an", "leg ein Dataset an", "Meta-Insights".
-
-### google-search-console
-
-Google Search Console (GSC) Datenabfrage via Service Account. Python-Script (stdlib + `cryptography`). Scope pro Subcommand: lesend `webmasters.readonly`, schreibend (submit/delete-sitemap) `webmasters`:
-
-- Sites/Properties + Berechtigungslevel auflisten
-- Search-Analytics: Klicks, Impressionen, CTR, Position nach query/page/country/device/date/searchAppearance, mit Zeitraum und Filter
-- URL-Inspection: echter Google-Index-Status je URL (verdict, coverageState, robots, lastCrawlTime, canonical)
-- Sitemaps: eingereichte Sitemaps + submitted/indexed URL-Zahlen (`sitemaps`); einreichen (`submit-sitemap`) und entfernen (`delete-sitemap`) mit y/N-Abfrage bzw. `--yes`
-- Tab-separierte oder JSON-Ausgabe
-
-**Voraussetzungen:** Python >= 3.11, Package `cryptography` (für JWT-Signierung; Installation plattformabhängig, das Script nennt den passenden Weg)
-
-**Setup:** Service Account JSON unter `~/.config/ga4-service-account.json` (derselbe SA wie GA4, oder Pfad via `GSC_SERVICE_ACCOUNT`). Service Account als Nutzer in der GSC-Property hinterlegen, Search Console API im GCP-Projekt aktivieren. Dann:
-
-```bash
-python3 "$SKILL_DIR/google-search-console" setup
-```
-
-**Trigger:** `/google-search-console`, `/gsc` oder natürliche Sprache wie "organische Klicks", "Impressionen in der Google-Suche", "ist die Seite indexiert".
 
 ### image-optimize
 
@@ -818,6 +809,8 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.78.10
+### 1.79.0
 
-- **install.sh:** trägt alle bisher im README gelisteten `skillOverrides` ein, auf FreeBSD zusätzlich die Werte für Server ohne Desktop. Vorhandene Einträge bleiben unverändert. Die Liste steht nur noch in `install.sh` (`wanted`), das README verweist darauf
+- **google-insights:** neuer Skill, fasst `google-analytics` und `google-search-console` zusammen. Die Scripts und ihre Befehle bleiben, die Befehlsreferenz liegt je Dienst unter `references/`. `/google-analytics` und `/google-search-console` entfallen
+- **google-insights:** die Property-Listen heißen `instance-analytics.json` und `instance-search-console.json`. `install.sh` übernimmt die bisherigen Dateien, ein neues `setup` ist nicht nötig
+- **install.sh:** entfernt Links ins Repo auch dann, wenn vom gelöschten Skill noch ein Verzeichnis ohne `SKILL.md` übrig ist

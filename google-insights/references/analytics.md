@@ -1,44 +1,19 @@
----
-name: google-analytics
-description: >
-  Google Analytics 4: Traffic-, Realtime- und Conversion-Reports abfragen,
-  Properties und Web-Datenstreams anlegen, Messungs-IDs auslesen, Zugriffe
-  vergeben. Auch bei "wie viele Besucher", "Top-Seiten", "leg eine
-  GA4-Property an", "welche Messungs-ID", "gib X Zugriff auf GA4".
-  Trigger: /google-analytics, /ga4.
----
+# Google Analytics 4
 
-# google-analytics -- Google Analytics 4
-
-GA4-Daten (Reports, Realtime, Conversions, Metadaten) werden ueber das gebundelte Script `google-analytics` (Python >=3.11, im Skill-Verzeichnis) abgefragt.
+Inhalt: [Subcommands](#subcommands) (Accounts, Streams, Reports, Realtime,
+Metadata, Custom Dimensions, Datenaufbewahrung, Zugriffe) ·
+[Workflow](#workflow) · [Hinweise](#hinweise)
 
 **Aufruf:** `python3 "$SKILL_DIR/google-analytics" <subcommand> [options]`
 
-`$SKILL_DIR` ist das Base Directory dieses Skills (dort wo diese SKILL.md liegt).
+**Rechte des Service Accounts** in der GA4-Property: **Betrachter** genügt für
+alle lesenden Subcommands, die schreibenden brauchen **Bearbeiter**, die
+Zugriffsverwaltung **Administrator** (siehe
+[Schreibende Operationen: Rechte](#schreibende-operationen-rechte)).
 
-## Setup
-
-### Voraussetzungen
-
-- Python-Package `cryptography` (fuer JWT-Signierung)
-- Service Account JSON unter `~/.config/ga4-service-account.json`
-  (oder Pfad via `GA4_SERVICE_ACCOUNT` Umgebungsvariable)
-- Service Account muss in den GA4-Properties hinterlegt sein: **Betrachter** genuegt fuer
-  alle lesenden Subcommands, die schreibenden brauchen **Bearbeiter**, die
-  Zugriffsverwaltung **Administrator**
-  (siehe [Schreibende Operationen: Rechte](#schreibende-operationen-rechte))
-
-### Erster Einsatz
-
-```bash
-python3 "$SKILL_DIR/google-analytics" setup
-```
-
-Das testet die Authentifizierung, listet alle zugaenglichen Accounts/Properties und schreibt `instance.json` ins Skill-Verzeichnis.
-
-Falls `instance.json` nicht existiert, zuerst `setup` ausfuehren.
-
-**Property-ID Lookup:** Zuerst `$SKILL_DIR/instance.json` per grep pruefen — dort stehen alle Properties mit ID und Name. Nur bei unbekannten Properties den `properties` Subcommand nutzen.
+**Property-ID:** zuerst per grep in `$SKILL_DIR/instance-analytics.json`
+nachschlagen (ID und Name aller Properties), nur bei unbekannten `properties`
+aufrufen.
 
 ## Subcommands
 
@@ -266,8 +241,8 @@ nutzen die Admin API v1alpha (`accessBindings`) mit dem Scope
 
 ### Abfragen
 
-1. `instance.json` pruefen — falls nicht vorhanden, `setup` ausfuehren
-2. Property-ID per grep in `instance.json` nachschlagen
+1. `instance-analytics.json` pruefen — falls nicht vorhanden, `setup` ausfuehren
+2. Property-ID per grep in `instance-analytics.json` nachschlagen
 3. Report/Realtime/Metadata Subcommand mit passenden Parametern ausfuehren
 4. Bei unbekannten Dimensions/Metriken: `metadata` mit `--search` nutzen
 
@@ -280,7 +255,7 @@ nutzen die Admin API v1alpha (`accessBindings`) mit dem Scope
 3. `data-retention --set 14` - eine neue Property steht auf 2 Monaten
 4. Custom Dimensions anlegen, falls die Vorlage welche hat (`list-custom-dimensions`
    auf der Vorlage)
-5. `setup`, damit `instance.json` die neue Property kennt
+5. `setup`, damit `instance-analytics.json` die neue Property kennt
 
 ## Hinweise
 
