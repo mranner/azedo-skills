@@ -3,6 +3,11 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.79.5
+
+- **install.sh:** schaltet den Skill-Sync aus claude.ai im Terminal ab (`syncClaudeAiSkills: false`), wenn der Schlüssel fehlt; `true` behält ihn. Betrifft auch selbst angelegte Skills aus claude.ai. Die Overrides für Sync-Skills entfallen
+- README: Skill-Sync, `document-skills` als abgeschaltete Reserve für Office-Dateien, `skill-creator` als eigenes Plugin entfernen
+
 ### 1.79.4
 
 - **writing-for-agents:** neue Kurzform `memory` - Memory des Projekts prüfen, Einträge nach Wiki, Skill oder `CLAUDE.md` verlagern, Überholtes löschen, jeweils nach Freigabe

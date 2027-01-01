@@ -13,8 +13,8 @@ Aufruf: install.sh
 Verlinkt die Skills dieses Repos nach ~/.claude/skills und entfernt dort
 verwaiste Links ins Repo, installiert die Git-Hooks (post-merge,
 post-rewrite, pre-commit) und trägt Permissions, den Review-Hook und
-skillOverrides in ~/.claude/settings.json ein. Keine Optionen; ein
-wiederholter Lauf ist gefahrlos.
+skillOverrides in ~/.claude/settings.json ein und schaltet dort den Skill-Sync
+aus claude.ai ab. Keine Optionen; ein wiederholter Lauf ist gefahrlos.
 EOF
         exit 0
         ;;
@@ -211,26 +211,25 @@ if hook_neu:
 
 # Skill-Liste klein halten, Gründe im README (Skill-Liste und Kontextbudget).
 # Ein vorhandener Eintrag bleibt, auch ein abweichender.
+sync_neu = 'syncClaudeAiSkills' not in data
+if sync_neu:
+    data['syncClaudeAiSkills'] = False
+
 wanted = dict.fromkeys((
-    'android-widget-builder', 'claude-approvals', 'google-workspace',
-    'import-memory', 'iphone-widget-builder', 'morning',
-), 'off')
-wanted.update(dict.fromkeys((
-    'built-in-browser', 'chrome-browser', 'cloudns', 'computer-use',
-    'find-skills', 'novamira', 'swos', 'tmux', 'wp-block-development',
-    'wp-block-themes', 'wp-nf', 'wp-patterns', 'wp-performance',
-    'wp-plugin-development', 'wp-project-triage', 'wp-pys', 'wp-rcb',
-    'wp-rest', 'wp-rest-api',
-), 'name-only'))
-# FreeBSD-Server: kein Desktop, keine Desktop-App, kein Chrome
+    'computer-use', 'cloudns', 'find-skills', 'novamira', 'swos', 'tmux',
+    'wp-block-development', 'wp-block-themes', 'wp-nf', 'wp-patterns',
+    'wp-performance', 'wp-plugin-development', 'wp-project-triage', 'wp-pys',
+    'wp-rcb', 'wp-rest', 'wp-rest-api',
+), 'name-only')
+wanted['claude-approvals'] = 'off'
+# FreeBSD-Server: kein Desktop, kein Chrome
 if sys.platform.startswith('freebsd'):
-    wanted.update(dict.fromkeys(('built-in-browser', 'chrome-browser', 'claude-in-chrome', 'computer-use'), 'off'))
-    wanted.update(dict.fromkeys(('docs', 'pdf', 'pptx'), 'name-only'))
+    wanted.update(dict.fromkeys(('claude-in-chrome', 'computer-use'), 'off'))
 overrides = data.setdefault('skillOverrides', {})
 new_overrides = {s: v for s, v in wanted.items() if s not in overrides}
 overrides.update(new_overrides)
 
-if added or removed or hook_neu or new_overrides:
+if added or removed or hook_neu or sync_neu or new_overrides:
     with open(settings_path, 'w') as f:
         json.dump(data, f, indent=2)
         f.write('\n')
@@ -240,6 +239,8 @@ if added or removed or hook_neu or new_overrides:
         print('  perm  ' + p)
     if hook_neu:
         print('  hook  PreToolUse skills-review-guard')
+    if sync_neu:
+        print('  off  Skill-Sync aus claude.ai (syncClaudeAiSkills)')
     for s, v in new_overrides.items():
         print('  ' + v + '  ' + s)
     print('')

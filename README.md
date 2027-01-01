@@ -48,25 +48,37 @@ ohne gleiche Einstellungen fallen auf jedem Rechner andere Skills weg.
 unter `wanted`. Ein vorhandener Eintrag bleibt unverändert; wer die Description
 eines Skills behalten will, setzt ihn auf `"on"`.
 
+**Skill-Sync aus claude.ai:** `install.sh` setzt außerdem `"syncClaudeAiSkills": false`,
+wenn der Schlüssel fehlt. Claude Code lädt dann im Terminal keine Skills mehr aus dem
+claude.ai-Konto: weder die von Anthropic (`docx`, `xlsx`, `pdf`, `deep-research` usw.) noch
+selbst angelegte. In claude.ai und der Desktop-App bleiben sie. Die schon geladenen
+wandern beim nächsten Start nach `~/.claude/skills/.trash`. Wer den Sync behalten will,
+trägt `true` ein.
+
+Für Office-Dateien bleibt `document-skills@anthropic-agent-skills` abgeschaltet
+installiert und wird bei Bedarf über `/plugin` eingeschaltet. Aktualisieren:
+
+```bash
+claude plugin marketplace update anthropic-agent-skills
+claude plugin update document-skills@anthropic-agent-skills
+```
+
 - Zuerst die Description kürzen. `name-only` nur für Skills, die ein
   Wiki-Verweis, ein Router (`wp-azedo`) oder ein ausdrückliches `/name` lädt:
   ohne Description greift ein Skill nur noch, wenn schon sein Name den Fall
   verrät (`lit` für „PDF nach Markdown" tut das nicht). `user-invocable-only`
   und `off` blenden den Skill auch für das Modell aus.
 - Plugin-Skills erfasst `skillOverrides` nicht; sie lassen sich nur als ganzes
-  Plugin abschalten (`/plugin`). Abgeschaltet sind `hcloud@hcloud-skills`,
-  `document-skills@anthropic-agent-skills` und
-  `skill-creator@claude-plugins-official` - die beiden letzten doppeln
-  `anthropic-skills:*` aus dem claude.ai-Account-Sync.
+  Plugin abschalten (`/plugin`). Abgeschaltet sind `hcloud@hcloud-skills` und
+  `document-skills@anthropic-agent-skills`. `skill-creator@claude-plugins-official`
+  deinstallieren, `document-skills` enthält denselben Skill.
 - Die offiziellen WordPress-Code-Skills (`wp-block-development` usw.), `wp-nf`,
   `wp-pys`, `wp-rcb`, `wp-rest` und `novamira` bleiben über `wp-azedo` erreichbar, der sie im Body namentlich
   weiterleitet. Die Description von `novamira` deckt jede WordPress-Aufgabe ab
   und konkurriert sonst mit `wp-cli` und `wp-rest`.
-- Auf FreeBSD-Servern (ohne Desktop, Desktop-App und Chrome) setzt `install.sh`
-  `"built-in-browser"`, `"chrome-browser"`, `"claude-in-chrome"` und
-  `"computer-use"` auf `"off"`, dazu `"docs"`, `"pdf"` und `"pptx"` auf
-  `"name-only"`: PDFs erzeugt dort `md2pdf`, Präsentationen kommen kaum vor.
-  `docx` und `xlsx` bleiben mit Beschreibung.
+- Auf FreeBSD-Servern (ohne Desktop und Chrome) setzt `install.sh`
+  `"claude-in-chrome"` und `"computer-use"` auf `"off"`, auf allen anderen
+  Rechnern `"computer-use"` auf `"name-only"`.
 - Host-eigene Skills außerhalb dieses Repos von Hand eintragen, am Mac
   `"whatsapp-desktop": "name-only"`.
 - Fremde Skills, die ein azedo-Skill ersetzt, entfernen statt nur abschalten -
@@ -77,9 +89,9 @@ eines Skills behalten will, setzt ihn auf `"on"`.
   Entfernen mit `claude plugin uninstall <plugin>@agent-toolkit`, danach
   `claude plugin marketplace remove agent-toolkit`, sobald `claude plugin list`
   kein Plugin daraus mehr zeigt.
-- Die Skills aus dem claude.ai-Account-Sync erfasst `skillOverrides`, Schlüssel ist
-  der kurze Name (`morning`, nicht `anthropic-skills:morning`). Die Änderung
-  greift ohne Neustart.
+- Bei eingeschaltetem Sync ist der Schlüssel in `skillOverrides` der kurze Name
+  (`morning`, nicht `anthropic-skills:morning`). Trägt ein eingebauter Skill denselben
+  Namen, traf der Override am Mac nur diesen (`computer-use`, 2027-01-01).
 - Prüfen: `/context` (Zeile Skills), `claude --debug` warnt bei Überlauf.
 
 ## Neue Skills hinzufügen
@@ -816,7 +828,7 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.79.4
+### 1.79.5
 
-- **writing-for-agents:** neue Kurzform `memory` - Memory des Projekts prüfen, Einträge nach Wiki, Skill oder `CLAUDE.md` verlagern, Überholtes löschen, jeweils nach Freigabe
-- **install.sh:** meldet Projekte, deren `MEMORY.md` größer als 10 KB ist, über den Git-Hook auch nach `git pull`
+- **install.sh:** schaltet den Skill-Sync aus claude.ai im Terminal ab (`syncClaudeAiSkills: false`), wenn der Schlüssel fehlt; `true` behält ihn. Betrifft auch selbst angelegte Skills aus claude.ai. Die Overrides für Sync-Skills entfallen
+- README: Skill-Sync, `document-skills` als abgeschaltete Reserve für Office-Dateien, `skill-creator` als eigenes Plugin entfernen
