@@ -3,6 +3,12 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.79.1
+
+- **bang:** Befehle, die eine Eingabe brauchen (Passwort, `cat > datei`), gehen nicht als `!`, sondern in ein eigenes Terminal
+- **kimai:** Beschreibung höchstens zwei Sätze, mit echten Umlauten
+- Repo-CLAUDE.md: wann Patch, wann Minor; Push gehört zum Auftrag; Lint-Warnungen geänderter Skills gleich beheben
+
 ### 1.79.0
 
 - **google-insights:** neuer Skill, fasst `google-analytics` und `google-search-console` zusammen. Die Scripts und ihre Befehle bleiben, die Befehlsreferenz liegt je Dienst unter `references/`. `/google-analytics` und `/google-search-console` entfallen

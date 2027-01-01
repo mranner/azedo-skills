@@ -161,6 +161,7 @@ python3 "$SKILL_DIR/kimai" ping
 - **Zeitregeln:** Anker, Viertelstunden-Raster und Overlap-Guard stehen oben im Abschnitt
   [Zeitregeln](#zeitregeln) — dort vollständig und nur dort, damit die Fassungen nicht
   auseinanderlaufen.
+- **Beschreibung kurz halten:** ein Satz, höchstens zwei, mit echten Umlauten. Details gehören ins Ticket.
 - **CR-Kontext beachten:** Wenn ein CR-Kontext aktiv ist (gesetzt via `/kanboard cr <id>`), die Beschreibung (`--description`) immer mit `CR{id}: ` prefixen. Bei mehreren aktiven CRs nachfragen. Details siehe Kanboard SKILL.md, Abschnitt "CR-Kontext".
 - **Shortcut am Task hinterlegen (Write-back):** Wurde unter aktivem CR mit `--shortcut` gebucht, den Shortcut am Kanboard-Task als Tag `kimai:<shortcut>` ablegen. Wann setzen, wann nur melden und der Phasenwechsel: **kanboard-Skill**, Abschnitt "Kimai-Präfix".
 - **Config-Quelle** (`KIMAI_HOST`, `KIMAI_TOKEN`) — in dieser Reihenfolge: `KIMAI_ENV`

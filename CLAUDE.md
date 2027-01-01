@@ -72,6 +72,16 @@ Es zählt `VERSION` hoch (Patch, mit `--minor` Minor), setzt den Eintrag oben in
 `CHANGELOG.md`, ersetzt den Changelog-Abschnitt im `README.md` (dort nur die
 aktuelle Version) und zieht die `# version`-Zeilen der Scripts nach.
 
+**Patch ist der Default, auch für kleine neue Optionen.** Prüffrage vor `--minor`:
+Ermöglicht die Änderung etwas, das vorher unmöglich war (neuer Skill, neuer
+Einsatzbereich), oder war es nur kaputt oder unbequem? Nur der erste Fall ist ein
+Minor, und er lässt sich in einem Satz benennen. Im Zweifel fragen. Ein Release je
+Vorhaben, nicht je Edit: Fix, Testscript und Doku zum selben CR gehen in einen
+Eintrag, ebenso weitere Teiländerungen, solange nichts committet ist.
+
+Eine beauftragte Änderung wird ohne eigene Rückfrage committet und gepusht, nach
+der Prüfung oben: ohne Push kommt sie bei keinem Konsumenten an.
+
 `VERSION` nie von Hand setzen, auch nicht vorab: das Script zählt vom Stand
 im Arbeitsverzeichnis weiter, ein vorgezogenes 1.75.16 wurde so zu 1.75.17.
 Auch `git checkout VERSION` hilft dann nicht, solange die Datei noch gestaged
@@ -167,6 +177,10 @@ Zwei Hooks, beide von `install.sh` eingerichtet, setzen das durch:
   solange Dateien in einem Skill-Verzeichnis geändert sind, und gibt die Checkliste der
   Regeln aus, die ein Script nicht prüfen kann. Nach der Prüfung geht der Commit mit
   `# SKILL_REVIEW_OK` am Befehlsende durch.
+
+Warnungen und Checklistenpunkte zu einem Skill, der inhaltlich geändert wird, im
+selben Zug beheben, auch wenn sie schon vorher bestanden. Skills, die nur der
+Versions-Bump berührt, sind nicht gemeint.
 
 Beim Anlegen eines neuen Skills **`install.sh` mitpflegen**: die Skill-Liste dort ist
 hartcodiert. Fehlt der Name, bekommt eine frische Installation keinen Symlink und der

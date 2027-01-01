@@ -809,8 +809,8 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.79.0
+### 1.79.1
 
-- **google-insights:** neuer Skill, fasst `google-analytics` und `google-search-console` zusammen. Die Scripts und ihre Befehle bleiben, die Befehlsreferenz liegt je Dienst unter `references/`. `/google-analytics` und `/google-search-console` entfallen
-- **google-insights:** die Property-Listen heißen `instance-analytics.json` und `instance-search-console.json`. `install.sh` übernimmt die bisherigen Dateien, ein neues `setup` ist nicht nötig
-- **install.sh:** entfernt Links ins Repo auch dann, wenn vom gelöschten Skill noch ein Verzeichnis ohne `SKILL.md` übrig ist
+- **bang:** Befehle, die eine Eingabe brauchen (Passwort, `cat > datei`), gehen nicht als `!`, sondern in ein eigenes Terminal
+- **kimai:** Beschreibung höchstens zwei Sätze, mit echten Umlauten
+- Repo-CLAUDE.md: wann Patch, wann Minor; Push gehört zum Auftrag; Lint-Warnungen geänderter Skills gleich beheben

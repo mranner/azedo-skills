@@ -23,6 +23,10 @@ Der eigentliche Inhalt steht im Script.
 - Der `!`-Befehl wäre **länger als 80 Zeichen**, enthält ein **Heredoc** oder
   hat **mehrere Zeilen**.
 - Kürzere Einzelbefehle gehen weiter direkt als `! <befehl>` an den User.
+- Braucht der Befehl eine **Eingabe** (Passwort, `cat > datei`, Rückfrage), passt
+  weder `!` noch dieser Skill: `!` läuft ohne STDIN und TTY, `cat > datei` legt
+  sofort eine leere Datei an. Dann ausdrücklich zum Ausführen in einem eigenen
+  Terminal ausgeben und danach mit `test -s <datei>` prüfen.
 - `/bang` ohne Argument: den zuletzt ausgegebenen langen `!`-Befehl nachträglich
   in diese Form bringen.
 
