@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 
 # stdlib only, no pip dependencies
-# version 1.78.9
+# version 1.78.10
 
 """
 audit-wiki.py — misst Aufblähung und überholte Historie in LLM-Wikis.

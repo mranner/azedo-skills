@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.78.10
+
+- **install.sh:** trägt alle bisher im README gelisteten `skillOverrides` ein, auf FreeBSD zusätzlich die Werte für Server ohne Desktop. Vorhandene Einträge bleiben unverändert. Die Liste steht nur noch in `install.sh` (`wanted`), das README verweist darauf
+
 ### 1.78.9
 
 - **install.sh:** trägt `wp-nf`, `wp-pys`, `wp-rcb` und `wp-rest` als `name-only` in `skillOverrides` der `~/.claude/settings.json` ein, über den Git-Hook auch nach jedem `git pull`. Vorhandene Einträge bleiben unverändert, `"on"` behält die Description

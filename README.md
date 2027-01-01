@@ -37,41 +37,11 @@ ihre Description und lassen sich nur noch per `/name` aufrufen. Die
 Nutzungszahlen führt jeder Host für sich (`~/.claude.json`, `skillUsage`) -
 ohne gleiche Einstellungen fallen auf jedem Rechner andere Skills weg.
 
-Auf jedem Arbeitsrechner in `~/.claude/settings.json` gleich setzen:
+`install.sh` trägt deshalb auf jedem Rechner dieselben `skillOverrides` in
+`~/.claude/settings.json` ein, auch nach jedem `git pull`. Die Liste steht dort
+unter `wanted`. Ein vorhandener Eintrag bleibt unverändert; wer die Description
+eines Skills behalten will, setzt ihn auf `"on"`.
 
-```json
-"skillOverrides": {
-  "android-widget-builder": "off",
-  "built-in-browser": "name-only",
-  "chrome-browser": "name-only",
-  "claude-approvals": "off",
-  "cloudns": "name-only",
-  "computer-use": "name-only",
-  "find-skills": "name-only",
-  "google-workspace": "off",
-  "import-memory": "off",
-  "iphone-widget-builder": "off",
-  "morning": "off",
-  "novamira": "name-only",
-  "swos": "name-only",
-  "tmux": "name-only",
-  "wp-block-development": "name-only",
-  "wp-block-themes": "name-only",
-  "wp-nf": "name-only",
-  "wp-patterns": "name-only",
-  "wp-performance": "name-only",
-  "wp-plugin-development": "name-only",
-  "wp-project-triage": "name-only",
-  "wp-pys": "name-only",
-  "wp-rcb": "name-only",
-  "wp-rest": "name-only",
-  "wp-rest-api": "name-only"
-}
-```
-
-- `wp-nf`, `wp-pys`, `wp-rcb` und `wp-rest` trägt `install.sh` selbst ein, auch
-  nach jedem `git pull`. Ein vorhandener Eintrag bleibt unverändert; wer die
-  Description behalten will, setzt den Skill auf `"on"`.
 - Zuerst die Description kürzen. `name-only` nur für Skills, die ein
   Wiki-Verweis, ein Router (`wp-azedo`) oder ein ausdrückliches `/name` lädt:
   ohne Description greift ein Skill nur noch, wenn schon sein Name den Fall
@@ -86,12 +56,12 @@ Auf jedem Arbeitsrechner in `~/.claude/settings.json` gleich setzen:
   `wp-pys`, `wp-rcb`, `wp-rest` und `novamira` bleiben über `wp-azedo` erreichbar, der sie im Body namentlich
   weiterleitet. Die Description von `novamira` deckt jede WordPress-Aufgabe ab
   und konkurriert sonst mit `wp-cli` und `wp-rest`.
-- Auf FreeBSD-Servern (ohne Desktop, Desktop-App und Chrome) zusätzlich
+- Auf FreeBSD-Servern (ohne Desktop, Desktop-App und Chrome) setzt `install.sh`
   `"built-in-browser"`, `"chrome-browser"`, `"claude-in-chrome"` und
   `"computer-use"` auf `"off"`, dazu `"docs"`, `"pdf"` und `"pptx"` auf
   `"name-only"`: PDFs erzeugt dort `md2pdf`, Präsentationen kommen kaum vor.
   `docx` und `xlsx` bleiben mit Beschreibung.
-- Host-eigene Skills außerhalb dieses Repos zusätzlich eintragen, am Mac
+- Host-eigene Skills außerhalb dieses Repos von Hand eintragen, am Mac
   `"whatsapp-desktop": "name-only"`.
 - Fremde Skills, die ein azedo-Skill ersetzt, entfernen statt nur abschalten -
   am Mac lag noch `wordpress-pro` neben `wp-azedo`. Die offiziellen
@@ -848,6 +818,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.78.9
+### 1.78.10
 
-- **install.sh:** trägt `wp-nf`, `wp-pys`, `wp-rcb` und `wp-rest` als `name-only` in `skillOverrides` der `~/.claude/settings.json` ein, über den Git-Hook auch nach jedem `git pull`. Vorhandene Einträge bleiben unverändert, `"on"` behält die Description
+- **install.sh:** trägt alle bisher im README gelisteten `skillOverrides` ein, auf FreeBSD zusätzlich die Werte für Server ohne Desktop. Vorhandene Einträge bleiben unverändert. Die Liste steht nur noch in `install.sh` (`wanted`), das README verweist darauf
