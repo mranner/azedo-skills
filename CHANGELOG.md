@@ -3,6 +3,11 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.80.0
+
+- **monit:** neuer Skill für die Zentrale M/Monit (HTTP-API ab 4.4) - Status aller Hosts und ihrer Dienste, Messwerte, aktive Fehler und Ereignisverlauf; Dienste steuern mit `action`, ohne `--yes` nur Vorschau. Zugang über `MMONIT_*` in `~/.env`
+- **install.sh:** verlinkt `monit` und trägt ihn als `name-only` ein
+
 ### 1.79.6
 
 - **install.sh:** ist das Plugin `slack@claude-plugins-official` eingeschaltet, bindet es einmalig den Slack-Server direkt ein und schaltet das Plugin ab; dessen 12 Skills fallen aus der Skill-Liste, Senden, Lesen und Suchen bleiben. Danach auf jedem Rechner einmal neu bei Slack anmelden

@@ -27,7 +27,7 @@ SETTINGS="$HOME/.claude/settings.json"
 
 # Symlinks anlegen
 mkdir -p "$SKILLS_DIR"
-for skill in bang bookstack bridge cloudns diagrams einfache-sprache envato forgejo google-insights handoff humanizer-de image-optimize imap jira kanboard kimai lit mail-as-me mainwp md2pdf meta-ads php-formatting privatebin pushover retro sec-audit-transcripts swaks swos telegram wetter wie-bitte wiki wp-azedo wp-cli wp-nf wp-pys wp-rcb wp-rest sally tmux wp-sync-dev writing-for-agents; do
+for skill in bang bookstack bridge cloudns diagrams einfache-sprache envato forgejo google-insights handoff humanizer-de image-optimize imap jira kanboard kimai lit mail-as-me mainwp md2pdf meta-ads monit php-formatting privatebin pushover retro sec-audit-transcripts swaks swos telegram wetter wie-bitte wiki wp-azedo wp-cli wp-nf wp-pys wp-rcb wp-rest sally tmux wp-sync-dev writing-for-agents; do
     if [ -d "$REPO_DIR/$skill" ]; then
         target="$SKILLS_DIR/$skill"
         want="$REPO_DIR/$skill"
@@ -217,7 +217,7 @@ if sync_neu:
     data['syncClaudeAiSkills'] = False
 
 wanted = dict.fromkeys((
-    'computer-use', 'cloudns', 'find-skills', 'novamira', 'swos', 'tmux',
+    'computer-use', 'cloudns', 'find-skills', 'monit', 'novamira', 'swos', 'tmux',
     'wp-block-development', 'wp-block-themes', 'wp-nf', 'wp-patterns',
     'wp-performance', 'wp-plugin-development', 'wp-project-triage', 'wp-pys',
     'wp-rcb', 'wp-rest', 'wp-rest-api',

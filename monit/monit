@@ -1,0 +1,275 @@
+#!/usr/bin/env python3
+
+# M/Monit HTTP API helper
+# stdlib only, no pip dependencies
+# version 1.80.0
+
+import argparse
+import http.cookiejar
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+KEYS = ("MMONIT_URL", "MMONIT_USER", "MMONIT_PASSWORD")
+LEDS = {"red": 0, "orange": 1, "green": 2, "gray": 3}
+LED_NAMES = {v: k for k, v in LEDS.items()}
+EVENT_STATES = {0: "success", 1: "error", 2: "change"}
+ACTIONS = ("start", "stop", "restart", "monitor", "unmonitor")
+TYPE_SYSTEM = 5
+
+
+def fail(msg):
+    print(f"Error: {msg}", file=sys.stderr)
+    sys.exit(1)
+
+
+def read_env(path):
+    config = {}
+    try:
+        with open(path) as f:
+            for line in f:
+                key, sep, val = line.strip().partition("=")
+                if sep and key in KEYS:
+                    config[key] = val.strip().strip('"').strip("'")
+    except OSError:
+        pass
+    return config
+
+
+def load_env():
+    """MMONIT_ENV, sonst .env im Arbeitsverzeichnis (nur mit MMONIT_*), sonst ~/.env"""
+    path = os.environ.get("MMONIT_ENV")
+    if not path:
+        path = os.path.join(os.getcwd(), ".env")
+        if not read_env(path):
+            path = os.path.join(os.path.expanduser("~"), ".env")
+    config = read_env(path)
+    for key in KEYS:
+        if not config.get(key):
+            fail(f"{key} not set in {path}")
+    return config
+
+
+class Session:
+    """Eine Anmeldung je Aufruf, beim Verlassen abgemeldet"""
+
+    def __init__(self):
+        self.config = load_env()
+        self.base = self.config["MMONIT_URL"].rstrip("/")
+        jar = http.cookiejar.CookieJar()
+        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(jar))
+
+    def __enter__(self):
+        # Ohne Session-Cookie aus dem ersten Aufruf schlägt die Anmeldung fehl
+
+        self.request("/index.csp")
+        self.request("/z_security_check", {
+            "z_username": self.config["MMONIT_USER"],
+            "z_password": self.config["MMONIT_PASSWORD"],
+        })
+        return self
+
+    def __exit__(self, *exc):
+        try:
+            self.request("/api/2/session/invalidate", {})
+        except SystemExit:
+            pass
+
+    def request(self, path, data=None):
+        body = None if data is None else urllib.parse.urlencode(data, doseq=True).encode()
+        try:
+            with self.opener.open(self.base + path, body, timeout=30) as resp:
+                return resp.read().decode("utf-8", "replace")
+        except urllib.error.HTTPError as e:
+            if path == "/z_security_check" and e.code == 401:
+                fail(f"login failed for user {self.config['MMONIT_USER']} (401)")
+            fail(f"HTTP {e.code} for {path}: {e.read().decode('utf-8', 'replace')[:300]}")
+        except OSError as e:
+            fail(f"{self.base} not reachable: {e}")
+
+    def api(self, path, params=None):
+        params = {k: v for k, v in (params or {}).items() if v is not None}
+        raw = self.request(path + "?" + urllib.parse.urlencode(params, doseq=True))
+        try:
+            return json.loads(raw)
+        except ValueError:
+            # Ohne gültige Anmeldung kommt die Login-Seite mit Status 200
+
+            fail(f"no JSON from {path}, login not accepted or wrong URL")
+
+    def hosts(self, **params):
+        return self.api("/api/2/status/hosts/list", {"results": 1000, **params})["records"]
+
+    def find_host(self, name):
+        records = self.hosts()
+        hits = [h for h in records if h["hostname"].lower() == name.lower()]
+        hits = hits or [h for h in records if name.lower() in h["hostname"].lower()]
+        if len(hits) != 1:
+            names = ", ".join(h["hostname"] for h in hits or records)
+            fail(f"host '{name}' {'is ambiguous' if hits else 'not found'}: {names}")
+        return hits[0]
+
+    def host_detail(self, name):
+        host_id = self.find_host(name)["id"]
+        return self.api("/api/2/status/hosts/get", {"id": host_id})["records"]
+
+
+def out(data):
+    print(json.dumps(data, indent=2, ensure_ascii=False))
+
+
+def service_row(s):
+    return {
+        "name": s["name"],
+        "type": s["type"],
+        "led": LED_NAMES.get(s["led"], s["led"]),
+        "status": s["status"],
+        "monitored": bool(s["monitorstate"] & 1),
+    }
+
+
+def parse_leds(value):
+    try:
+        return [LEDS[v.strip()] for v in value.split(",")]
+    except KeyError as e:
+        raise argparse.ArgumentTypeError(f"unknown led {e}, use {', '.join(LEDS)}")
+
+
+def cmd_hosts(args):
+    with Session() as s:
+        records = s.hosts(led=args.led, hostpattern=args.host)
+    out([{
+        "host": h["hostname"],
+        "led": LED_NAMES.get(h["led"], h["led"]),
+        "heartbeat": "ok" if h["heartbeat"] else "dead",
+        "status": h["status"],
+        "cpu": h["cpu"],
+        "mem": h["mem"],
+    } for h in records])
+
+
+def cmd_host(args):
+    with Session() as s:
+        host = s.host_detail(args.name)["host"]
+        labels = s.api("/map")["map"]["id"]["statisticstype"] if args.stats else {}
+    services = []
+    for svc in host["services"]:
+        row = service_row(svc)
+        if svc["errors"]:
+            row["errors"] = svc["errors"]
+        if args.stats:
+            row["stats"] = [{
+                "name": " ".join(filter(None, (labels.get(str(st["type"]), str(st["type"])), st["descriptor"]))),
+                "value": st["value"],
+            } for st in svc["statistics"]]
+        services.append(row)
+    out({
+        "host": host["name"],
+        "led": LED_NAMES.get(host["led"], host["led"]),
+        "heartbeat": "ok" if host["heartbeat"] else "dead",
+        "status": host["status"],
+        "os": f"{host['platform']['name']} {host['platform']['release']}",
+        "uptime": host.get("uptime"),
+        "monit": host["monit"]["version"],
+        "monit_uptime": host["monit"]["uptime"],
+        "services": services,
+    })
+
+
+def cmd_events(args):
+    with Session() as s:
+        host_id = s.find_host(args.host)["id"] if args.host else None
+        data = s.api("/api/2/reports/events/list", {
+            "active": 0 if args.all else 2,
+            "hostid": host_id,
+            "results": args.limit,
+            "sort": "date",
+            "dir": "desc",
+        })
+    out({
+        "total": data["totalRecords"],
+        "events": [{
+            "date": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(int(e["date"]))),
+            "host": e["hostname"],
+            "service": e["servicename"],
+            "state": EVENT_STATES.get(e["eventtype"], e["eventtype"]),
+            "event": e["event"],
+        } for e in data["records"]],
+    })
+
+
+def cmd_action(args):
+    with Session() as s:
+        detail = s.host_detail(args.host)
+        host = detail["host"]
+        services = {svc["name"]: svc for svc in host["services"]}
+        unknown = [n for n in args.service if n not in services]
+        if unknown:
+            fail(f"no such service on {host['name']}: {', '.join(unknown)} (known: {', '.join(services)})")
+        if any(services[n]["typeid"] == TYPE_SYSTEM for n in args.service):
+            fail("no actions on the system service")
+        if not host["heartbeat"]:
+            fail(f"{host['name']} has no heartbeat, its agent does not take actions")
+        if not detail.get("serviceactions"):
+            fail(f"user {s.config['MMONIT_USER']} may not perform service actions on {host['name']}")
+
+        result = {
+            "host": host["name"],
+            "action": args.action,
+            "before": [service_row(services[n]) for n in args.service],
+            "sent": args.yes,
+        }
+        if args.yes:
+            # Nicht in der API-Doku, entspricht dem Aufruf der Oberfläche.
+            # Bei unbekanntem Host ist die Antwort leer, trotz Status 200.
+
+            reply = s.request("/api/2/admin/hosts/action", {
+                "id": host["id"],
+                "action": args.action,
+                "service": args.service,
+            })
+            if '"OK"' not in reply:
+                fail(f"action not confirmed: {reply[:300] or 'empty reply'}")
+    out(result)
+    if not args.yes:
+        print("Preview only, nothing sent. Repeat with --yes to execute.", file=sys.stderr)
+        sys.exit(1)
+
+
+def main():
+    parser = argparse.ArgumentParser(description="M/Monit: Status und Ereignisse abfragen, Dienste steuern")
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    p = sub.add_parser("hosts", help="Übersicht aller Hosts")
+    p.add_argument("--led", type=parse_leds, help="red,orange,green,gray (kommagetrennt)")
+    p.add_argument("--host", help="Teil des Hostnamens")
+    p.set_defaults(func=cmd_hosts)
+
+    p = sub.add_parser("host", help="Dienste eines Hosts")
+    p.add_argument("name", help="Hostname oder eindeutiger Teil")
+    p.add_argument("--stats", action="store_true", help="Messwerte je Dienst mit ausgeben")
+    p.set_defaults(func=cmd_host)
+
+    p = sub.add_parser("events", help="aktive Fehler, neueste zuerst")
+    p.add_argument("--host", help="Hostname oder eindeutiger Teil")
+    p.add_argument("--all", action="store_true", help="ganzer Verlauf statt nur aktive Fehler")
+    p.add_argument("--limit", type=int, default=50, help="Anzahl (Default 50)")
+    p.set_defaults(func=cmd_events)
+
+    p = sub.add_parser("action", help="Dienste steuern, ohne --yes nur Vorschau")
+    p.add_argument("action", choices=ACTIONS)
+    p.add_argument("host", help="Hostname oder eindeutiger Teil")
+    p.add_argument("service", nargs="+", help="genauer Name des Dienstes")
+    p.add_argument("--yes", action="store_true", help="ausführen")
+    p.set_defaults(func=cmd_action)
+
+    args = parser.parse_args()
+    args.func(args)
+
+
+if __name__ == "__main__":
+    main()

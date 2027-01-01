@@ -374,6 +374,21 @@ python3 "$SKILL_DIR/meta-ads" check
 
 **Trigger:** `/meta-ads` oder natürliche Sprache wie "kommen die Pixel-Events an", "leg ein Dataset an", "Meta-Insights".
 
+### monit
+
+M/Monit-Zentrale über die HTTP-API (ab M/Monit 4.4):
+
+- `hosts` - Status aller Hosts, Filter nach LED und Name
+- `host` - Dienste eines Hosts, mit `--stats` samt Messwerten
+- `events` - aktive Fehler, mit `--all` der ganze Verlauf
+- `action` - Dienste starten, stoppen, neu starten, `monitor`/`unmonitor`; ohne `--yes` nur Vorschau
+
+**Setup:** `MMONIT_URL`, `MMONIT_USER`, `MMONIT_PASSWORD` in `~/.env` (oder `.env` im Arbeitsverzeichnis, anderer Pfad über `MMONIT_ENV`). Der Benutzer braucht eine Rolle mit "View", für `action` auch "Service Actions", und kein 2FA.
+
+**Voraussetzungen:** Python >= 3.9 (stdlib only).
+
+**Trigger:** `/monit`; steht als `name-only` in der Skill-Liste.
+
 ### image-optimize
 
 Optimiert Bilder für Web-Verwendung. Unterstützt:
@@ -847,7 +862,7 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.79.6
+### 1.80.0
 
-- **install.sh:** ist das Plugin `slack@claude-plugins-official` eingeschaltet, bindet es einmalig den Slack-Server direkt ein und schaltet das Plugin ab; dessen 12 Skills fallen aus der Skill-Liste, Senden, Lesen und Suchen bleiben. Danach auf jedem Rechner einmal neu bei Slack anmelden
-- README: Slack ohne Plugin (Einrichtung, Anmeldung auch unter FreeBSD, Weg zurück)
+- **monit:** neuer Skill für die Zentrale M/Monit (HTTP-API ab 4.4) - Status aller Hosts und ihrer Dienste, Messwerte, aktive Fehler und Ereignisverlauf; Dienste steuern mit `action`, ohne `--yes` nur Vorschau. Zugang über `MMONIT_*` in `~/.env`
+- **install.sh:** verlinkt `monit` und trägt ihn als `name-only` ein
