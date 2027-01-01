@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.79.2
+
+- **wiki:** Textsuche im lokalen Wiki standardmäßig mit `rg`, `grep` nur als Rückfall, wenn `rg` fehlt. Alle Beispiele in den Referenzen umgestellt; Remote-Wikis suchen weiter per `grep`
+
 ### 1.79.1
 
 - **bang:** Befehle, die eine Eingabe brauchen (Passwort, `cat > datei`), gehen nicht als `!`, sondern in ein eigenes Terminal

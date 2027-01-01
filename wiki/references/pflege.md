@@ -151,7 +151,7 @@ Befund ist ein Anlass, die drei Fragen zu stellen, keine Antwort darauf.
 
 Beim Umsetzen kommt zu Schritt 7 dazu:
 
-- **Eingehende Verweise umhängen.** `grep -rn "\[\[<slug>\]\]" <WIKI_ROOT>`
+- **Eingehende Verweise umhängen.** `rg -n "\[\[<slug>\]\]" <WIKI_ROOT>`
   vor dem Teilen: jeder Verweis zeigt auf *ein* Thema, und nach dem Teilen
   meistens auf das falsche. Das Umhängen ist die eigentliche Arbeit, nicht das
   Verschieben des Textes. Dabei auch Verweise prüfen, die schon **vor** diesem
@@ -267,7 +267,7 @@ Zeigt:
 - Letzte Aenderungen (aus log.md)
 - Offene Lint-Probleme (falls vorhanden)
 - Offene Artikel (`status: offen`) mit Pfad und `date`, ältester zuerst
-  (`grep -rl "^status: offen" <WIKI_ROOT>/wiki/`); gibt es keinen, entfällt der Block
+  (`rg -l "^status: offen" <WIKI_ROOT>/wiki/`); gibt es keinen, entfällt der Block
 
 Bei einem **Remote-Wiki** die Quellen per SSH lesen (`ssh <host> "cat/grep …"`, siehe
 „Remote-Wikis", Referenz laut SKILL.md); Lint entfällt (läuft nur auf lokaler

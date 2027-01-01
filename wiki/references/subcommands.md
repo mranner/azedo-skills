@@ -116,7 +116,7 @@ und bleibt immer bei der Vorlage.
 
 Workflow:
 
-1. `<WIKI_ROOT>/CLAUDE.md` lesen (Entity-Modell). Den Bestand klärt Schritt 4 per grep.
+1. `<WIKI_ROOT>/CLAUDE.md` lesen (Entity-Modell). Den Bestand klärt Schritt 4 per Suche.
 2. Kandidaten sammeln: jede Erkenntnis der Sitzung, die nicht offensichtlich
    schon dokumentiert ist.
 3. **Jeden Kandidaten durch den Aufnahmefilter schicken** (Schreibregeln, Referenz laut SKILL.md) - vorher lesen,
@@ -174,9 +174,9 @@ Workflow:
    Dateien liefern - gemessen 2026-12 an einem Wiki mit rund 440 Seiten: dort stand
    die gesuchte Seite bei FTS5 dreimal so oft unter den ersten 5. Der Index liegt
    unter `~/.cache/wiki-query/` und baut sich selbst neu. Den Index nur lesen, wenn die Frage einen
-   Überblick verlangt („welche Server hat Kunde X") oder grep nichts trifft: `index.md`,
+   Überblick verlangt („welche Server hat Kunde X") oder die Suche nichts trifft: `index.md`,
    von den `index-*.md` nur die, die laut Kopf von `index.md` den gesuchten Typ führt
-2. Bei einer Frage nach Typ oder Kunde per Frontmatter-grep eingrenzen (z.B. `grep -r "type: server" wiki/` im Infra-Wiki bzw. `grep -r "type: concept" wiki/` in einem Projekt-Wiki)
+2. Bei einer Frage nach Typ oder Kunde im Frontmatter eingrenzen (z.B. `rg -l "^type: server" <WIKI_ROOT>/wiki/` im Infra-Wiki bzw. `rg -l "^type: concept" <WIKI_ROOT>/wiki/` in einem Projekt-Wiki)
 3. Gefundene Artikel lesen
 4. Backlinks in Artikeln folgen für verwandte Informationen
 5. Antwort mit Wikilink-Zitaten formulieren (`[[entity-slug]]`). Eine abgelöste

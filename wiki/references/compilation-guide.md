@@ -48,7 +48,7 @@ Vor dem Anlegen eines neuen Entities:
 ### Backlink-Audit (nach jedem neuen Artikel)
 
 1. Dateiname und Titel des neuen Artikels notieren
-2. `grep -rl "<hostname>" wiki/` oder `grep -rl "<service-name>" wiki/` ausführen
+2. `rg -l -e "<hostname>" -e "<service-name>" wiki/` ausführen
 3. Jeden Treffer lesen und prüfen ob ein Wikilink ergänzt werden sollte
 4. Wikilink beim ersten Vorkommen im Text ergänzen
 

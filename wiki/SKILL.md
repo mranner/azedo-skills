@@ -92,6 +92,10 @@ ein Vorschlag, maßgeblich ist der Anlass laut Tabelle:
 | „trag ins Wiki ein, dass …" - der Auftrag nennt den Befund | `harvest` mit direktem Auftrag: der Auftrag ist die Freigabe, nach dem Aufnahmefilter schreiben, ohne Vorlage |
 | eine Datei oder Quelle wird übergeben | `ingest`, danach `compile` |
 
+**Textsuche im Wiki läuft mit `rg`**, immer mit Pfad. Nur wenn `rg` fehlt, `grep -rE` mit
+demselben Muster (`rg -l` → `grep -rlE`, `rg --files-without-match` → `grep -rL`). Auf
+Remote-Wikis bleibt es bei `grep`, dort ist `rg` nicht vorausgesetzt.
+
 `query` sucht per `python3 "$SKILL_DIR/scripts/query-wiki.py" <WIKI_ROOT> <begriff>…`
 (rg, sonst grep; mit `"search": "fts5"` in der `wiki-schema.json` nach Relevanz sortiert),
 liest den Index nur für den Überblick und folgt Backlinks. `harvest` führt das Modell

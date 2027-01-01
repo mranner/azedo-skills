@@ -238,8 +238,8 @@ steht und wann das Feld wegbleibt: „`verified` nennt, wer wirklich geprüft ha
 (Schreibregeln, Referenz laut SKILL.md).
 
 ```
-grep -rl "verified:.*human:" wiki/       # menschlich geprüft
-grep -rL "verified:" wiki/procedures/    # nie nachgeprüft
+rg -l "verified:.*human:" wiki/                       # menschlich geprüft
+rg --files-without-match "verified:" wiki/procedures/ # nie nachgeprüft
 ```
 
 Das `date`-Feld bleibt davon unberührt: es sagt, wann jemand die Datei

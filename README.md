@@ -809,8 +809,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.79.1
+### 1.79.2
 
-- **bang:** Befehle, die eine Eingabe brauchen (Passwort, `cat > datei`), gehen nicht als `!`, sondern in ein eigenes Terminal
-- **kimai:** Beschreibung höchstens zwei Sätze, mit echten Umlauten
-- Repo-CLAUDE.md: wann Patch, wann Minor; Push gehört zum Auftrag; Lint-Warnungen geänderter Skills gleich beheben
+- **wiki:** Textsuche im lokalen Wiki standardmäßig mit `rg`, `grep` nur als Rückfall, wenn `rg` fehlt. Alle Beispiele in den Referenzen umgestellt; Remote-Wikis suchen weiter per `grep`
