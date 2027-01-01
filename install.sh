@@ -12,8 +12,8 @@ Aufruf: install.sh
 
 Verlinkt die Skills dieses Repos nach ~/.claude/skills und entfernt dort
 verwaiste Links ins Repo, installiert die Git-Hooks (post-merge,
-post-rewrite, pre-commit) und trägt Permissions und den Review-Hook in
-~/.claude/settings.json ein. Keine Optionen; ein wiederholter Lauf ist
+post-rewrite, pre-commit) und trägt Permissions, den Review-Hook und
+skillOverrides in ~/.claude/settings.json ein. Keine Optionen; ein wiederholter Lauf ist
 gefahrlos.
 EOF
         exit 0
@@ -187,7 +187,14 @@ hook_neu = not any(h.get('command') == guard for h in bash.setdefault('hooks', [
 if hook_neu:
     bash['hooks'].append({'type': 'command', 'command': guard})
 
-if added or removed or hook_neu:
+# Skills, die wp-azedo namentlich weiterleitet: nur der Name in der Skill-Liste.
+# Ein vorhandener Eintrag bleibt, auch ein abweichender.
+overrides = data.setdefault('skillOverrides', {})
+name_only = [s for s in ('wp-nf', 'wp-pys', 'wp-rcb', 'wp-rest') if s not in overrides]
+for s in name_only:
+    overrides[s] = 'name-only'
+
+if added or removed or hook_neu or name_only:
     with open(settings_path, 'w') as f:
         json.dump(data, f, indent=2)
         f.write('\n')
@@ -197,10 +204,12 @@ if added or removed or hook_neu:
         print('  perm  ' + p)
     if hook_neu:
         print('  hook  PreToolUse skills-review-guard')
+    for s in name_only:
+        print('  name-only  ' + s)
     print('')
-    print('Permissions/Hooks aktualisiert in ' + settings_path)
+    print('Permissions/Hooks/Overrides aktualisiert in ' + settings_path)
 else:
-    print('  Permissions und Hooks bereits aktuell.')
+    print('  Permissions, Hooks und Overrides bereits aktuell.')
 "
 
 # Config-Dateien ausserhalb des Repos: nur melden, nie vorbelegen. Eine mit

@@ -69,6 +69,9 @@ Auf jedem Arbeitsrechner in `~/.claude/settings.json` gleich setzen:
 }
 ```
 
+- `wp-nf`, `wp-pys`, `wp-rcb` und `wp-rest` trägt `install.sh` selbst ein, auch
+  nach jedem `git pull`. Ein vorhandener Eintrag bleibt unverändert; wer die
+  Description behalten will, setzt den Skill auf `"on"`.
 - Zuerst die Description kürzen. `name-only` nur für Skills, die ein
   Wiki-Verweis, ein Router (`wp-azedo`) oder ein ausdrückliches `/name` lädt:
   ohne Description greift ein Skill nur noch, wenn schon sein Name den Fall
@@ -845,6 +848,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.78.8
+### 1.78.9
 
-- README: skillOverrides - `wp-nf`, `wp-pys`, `wp-rcb` und `wp-rest` auf `name-only` ergänzt, `wp-azedo` leitet namentlich dorthin weiter
+- **install.sh:** trägt `wp-nf`, `wp-pys`, `wp-rcb` und `wp-rest` als `name-only` in `skillOverrides` der `~/.claude/settings.json` ein, über den Git-Hook auch nach jedem `git pull`. Vorhandene Einträge bleiben unverändert, `"on"` behält die Description
