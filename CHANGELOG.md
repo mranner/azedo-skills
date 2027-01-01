@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.78.7
+
+- **ripgrep entfernt.** Der Skill wurde nicht genutzt, seine Description lag aber in jedem Turn im Kontext. Wo `rg` Vorrang vor `grep` haben soll, genügt eine Zeile in der `CLAUDE.md` des Projekts. `install.sh` entfernt den verwaisten Link, nach einem `git pull` automatisch
+
 ### 1.78.6
 
 - **diagrams:** Beschriftung an Funkkanten mit `<U+00A0><U+00A0>` von der gestrichelten Linie abgesetzt, auch in der Vorlage - eingetippte Leerzeichen schneidet PlantUML weg. Symbol `<&laptop>` für Endgeräte. Der Rand gegen die von Smetana abgeschnittene Unterkante gilt für alle Diagramme mit Smetana, nicht nur für Datenbankschemas

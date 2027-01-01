@@ -429,19 +429,6 @@ Die Gegenrichtung zu `md2pdf`: wandelt Dokumente über das CLI [liteparse](https
 
 **Trigger:** `/lit` oder natürliche Sprache wie "mach aus dem PDF eine Markdown-Datei", "wandle die Datei in MD um". Bewusst **kein** Trigger auf bloßes Lesen eines PDFs.
 
-### ripgrep
-
-Referenz-Skill für `rg` (ripgrep) — schnelle Textsuche in Dateien und Verzeichnissen. Kein eigenes Script, reine SKILL.md mit:
-
-- Quick Reference: alle wichtigen Flags und Optionen
-- Regex-Patterns, Multiline-Matching, File-Filtering
-- Common Patterns: Funktionen, Imports, TODOs finden
-- Performance-Tipps und häufige Fehler
-
-Quelle: [ratacat/claude-skills](https://github.com/ratacat/claude-skills/tree/main/skills/ripgrep)
-
-**Trigger:** Wird automatisch als Kontext geladen, kein expliziter Aufruf nötig.
-
 ### php-formatting
 
 PHP-Code-Formatierung nach PSR-2 mit azedo-spezifischen Anpassungen. Kein eigenes Script, reine SKILL.md mit:
@@ -854,6 +841,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.78.6
+### 1.78.7
 
-- **diagrams:** Beschriftung an Funkkanten mit `<U+00A0><U+00A0>` von der gestrichelten Linie abgesetzt, auch in der Vorlage - eingetippte Leerzeichen schneidet PlantUML weg. Symbol `<&laptop>` für Endgeräte. Der Rand gegen die von Smetana abgeschnittene Unterkante gilt für alle Diagramme mit Smetana, nicht nur für Datenbankschemas
+- **ripgrep entfernt.** Der Skill wurde nicht genutzt, seine Description lag aber in jedem Turn im Kontext. Wo `rg` Vorrang vor `grep` haben soll, genügt eine Zeile in der `CLAUDE.md` des Projekts. `install.sh` entfernt den verwaisten Link, nach einem `git pull` automatisch
