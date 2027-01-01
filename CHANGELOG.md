@@ -3,6 +3,10 @@
 Alle Aenderungen an den azedo-skills, absteigend nach Version. Aktuelle Version steht auch im
 [README](README.md#changelog); der vollstaendige Verlauf lebt hier.
 
+### 1.78.8
+
+- README: skillOverrides - `wp-nf`, `wp-pys`, `wp-rcb` und `wp-rest` auf `name-only` ergänzt, `wp-azedo` leitet namentlich dorthin weiter
+
 ### 1.78.7
 
 - **ripgrep entfernt.** Der Skill wurde nicht genutzt, seine Description lag aber in jedem Turn im Kontext. Wo `rg` Vorrang vor `grep` haben soll, genügt eine Zeile in der `CLAUDE.md` des Projekts. `install.sh` entfernt den verwaisten Link, nach einem `git pull` automatisch

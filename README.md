@@ -57,10 +57,14 @@ Auf jedem Arbeitsrechner in `~/.claude/settings.json` gleich setzen:
   "tmux": "name-only",
   "wp-block-development": "name-only",
   "wp-block-themes": "name-only",
+  "wp-nf": "name-only",
   "wp-patterns": "name-only",
   "wp-performance": "name-only",
   "wp-plugin-development": "name-only",
   "wp-project-triage": "name-only",
+  "wp-pys": "name-only",
+  "wp-rcb": "name-only",
+  "wp-rest": "name-only",
   "wp-rest-api": "name-only"
 }
 ```
@@ -75,8 +79,8 @@ Auf jedem Arbeitsrechner in `~/.claude/settings.json` gleich setzen:
   `document-skills@anthropic-agent-skills` und
   `skill-creator@claude-plugins-official` - die beiden letzten doppeln
   `anthropic-skills:*` aus dem claude.ai-Account-Sync.
-- Die offiziellen WordPress-Code-Skills (`wp-block-development` usw.) und
-  `novamira` bleiben über `wp-azedo` erreichbar, der sie im Body namentlich
+- Die offiziellen WordPress-Code-Skills (`wp-block-development` usw.), `wp-nf`,
+  `wp-pys`, `wp-rcb`, `wp-rest` und `novamira` bleiben über `wp-azedo` erreichbar, der sie im Body namentlich
   weiterleitet. Die Description von `novamira` deckt jede WordPress-Aufgabe ab
   und konkurriert sonst mit `wp-cli` und `wp-rest`.
 - Auf FreeBSD-Servern (ohne Desktop, Desktop-App und Chrome) zusätzlich
@@ -841,6 +845,6 @@ BookStack über die REST-API:
 
 Vollständiger Verlauf: **[CHANGELOG.md](CHANGELOG.md)**. Hier nur die aktuelle Version.
 
-### 1.78.7
+### 1.78.8
 
-- **ripgrep entfernt.** Der Skill wurde nicht genutzt, seine Description lag aber in jedem Turn im Kontext. Wo `rg` Vorrang vor `grep` haben soll, genügt eine Zeile in der `CLAUDE.md` des Projekts. `install.sh` entfernt den verwaisten Link, nach einem `git pull` automatisch
+- README: skillOverrides - `wp-nf`, `wp-pys`, `wp-rcb` und `wp-rest` auf `name-only` ergänzt, `wp-azedo` leitet namentlich dorthin weiter
